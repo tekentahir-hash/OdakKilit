@@ -101,7 +101,7 @@ fun HomeScreen(a: MainActivity) {
     var confirmUntil by remember { mutableStateOf<Long?>(null) }
     var pendingToggle by remember { mutableStateOf<List<Schedule>?>(null) }
 
-    Page("OdakKilit", null) { pad ->
+    Page("ÖzgürKal", null) { pad ->
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(pad).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -204,12 +204,12 @@ fun SetupScreen(a: MainActivity) {
             Modifier.verticalScroll(rememberScrollState()).padding(pad).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Hint("OdakKilit, kilit saatlerinde diğer uygulamaların önüne geçebilmek için bu izinleri kullanır. Hiçbir bilginiz telefonunuzdan çıkmaz.")
+            Hint("ÖzgürKal, kilit saatlerinde diğer uygulamaların önüne geçebilmek için bu izinleri kullanır. Hiçbir bilginiz telefonunuzdan çıkmaz.")
             Step("Kullanım erişimi", "Ekranda hangi uygulamanın açık olduğunu görmek için. Yalnızca kilit sürerken bakılır, kaydedilmez ve kimseyle paylaşılmaz.", g.usage, a::askUsage)
             Step("Diğer uygulamaların üzerinde gösterme", "İzinli olmayan uygulamaların önüne kilit ekranını koymak için.", g.overlay, a::askOverlay)
             Step("Pil kısıtlamasından muaf tutma", "Kilidin tam saatinde başlaması ve sistem tarafından kapatılmaması için.", g.battery, a::askBattery)
             Step("Bildirimler", "Kilit durumunu göstermek için. Reklam bildirimi gönderilmez.", g.notifications, a::askNotifications)
-            Hint("Listede OdakKilit gri görünüyorsa: Ayarlar > Uygulamalar > OdakKilit > sağ üstteki üç nokta > \"Kısıtlanmış ayarlara izin ver\". Bu yalnızca Play Store dışından kurulumda gerekir.")
+            Hint("Listede ÖzgürKal gri görünüyorsa: Ayarlar > Uygulamalar > ÖzgürKal > sağ üstteki üç nokta > \"Kısıtlanmış ayarlara izin ver\". Bu yalnızca Play Store dışından kurulumda gerekir.")
             Hint("Xiaomi, Oppo, Vivo ve Huawei telefonlarda ayrıca uygulama ayarlarından \"Otomatik başlatma\" seçeneğini açın.")
         }
     }
@@ -329,7 +329,7 @@ fun SupportScreen(a: MainActivity) {
     LaunchedEffect(Unit) { a.donation.connect() }
     Page("Destek ol", { a.screen = Screen.Home }) { pad ->
         Column(Modifier.padding(pad).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("OdakKilit ücretsiz ve reklamsızdır. Bağış yapmasanız da tüm özellikler açık kalır.")
+            Text("ÖzgürKal ücretsiz ve reklamsızdır. Bağış yapmasanız da tüm özellikler açık kalır.")
             Hint("İsterseniz tek seferlik bir bağış yapabilirsiniz. Abonelik değildir, tekrar çekim yapılmaz.")
             Donation.PRODUCTS.forEach { p ->
                 Button({ a.donation.give(p.id) }, Modifier.fillMaxWidth(), enabled = !a.state.status.locked) {

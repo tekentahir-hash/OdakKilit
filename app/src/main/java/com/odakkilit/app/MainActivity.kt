@@ -143,7 +143,7 @@ class MainActivity : ComponentActivity() {
 
     private fun open(vararg intents: Intent) {
         for (i in intents) if (runCatching { startActivity(i) }.isSuccess) return
-        toast("Bu ayar telefonunuzda açılamadı. Ayarlar uygulamasından OdakKilit'i bulun.")
+        toast("Bu ayar telefonunuzda açılamadı. Ayarlar uygulamasından ÖzgürKal'ı bulun.")
     }
 
     private val self get() = Uri.parse("package:$packageName")

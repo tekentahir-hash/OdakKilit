@@ -111,7 +111,7 @@ object LockController {
         if (!Permissions.notifications(ctx)) return
         store.donationAsked = true
         val b = Notification.Builder(ctx, CH_INFO).setSmallIcon(R.drawable.ic_lock)
-            .setContentTitle("OdakKilit'i bir haftadır kullanıyorsunuz")
+            .setContentTitle("ÖzgürKal'ı bir haftadır kullanıyorsunuz")
             .setContentText("İsterseniz tek seferlik küçük bir bağışla destek olabilirsiniz.")
             .setStyle(Notification.BigTextStyle().bigText("İsterseniz tek seferlik küçük bir bağışla destek olabilirsiniz. Bağış yapmasanız da uygulama tüm özellikleriyle ücretsiz ve reklamsız kalır. Bu bildirim bir daha gösterilmez."))
             .setContentIntent(openApp(ctx, 10, "")).setAutoCancel(true)

@@ -25,11 +25,11 @@ jobs:
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
           gradle testDebugUnitTest assembleRelease bundleRelease --stacktrace --parallel
-          cp app/build/outputs/apk/release/app-release.apk OdakKilit.apk
-          cp app/build/outputs/bundle/release/app-release.aab OdakKilit.aab
+          cp app/build/outputs/apk/release/app-release.apk OzgurKal.apk
+          cp app/build/outputs/bundle/release/app-release.aab OzgurKal.aab
           rm "$KEYSTORE_FILE"
       - uses: actions/upload-artifact@v4
-        with: { name: uygulama, path: "OdakKilit.*" }
+        with: { name: uygulama, path: "OzgurKal.*" }
 
   device:
     needs: build
@@ -53,7 +53,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: python3 ci/device_test.py OdakKilit.apk ${{ matrix.part }}
+          script: python3 ci/device_test.py OzgurKal.apk ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "ekran-${{ matrix.api }}-${{ matrix.part }}", path: shots }
@@ -68,6 +68,6 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}" OdakKilit.apk OdakKilit.aab \
-            --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "OdakKilit 1.0.${{ github.run_number }}" \
-            --notes "Telefona kurmak için OdakKilit.apk dosyasını indirin. OdakKilit.aab, Play Console'a yüklenecek dosyadır."
+          gh release create "v1.0.${{ github.run_number }}" OzgurKal.apk OzgurKal.aab \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "ÖzgürKal 1.0.${{ github.run_number }}" \
+            --notes "Telefona kurmak için OzgurKal.apk dosyasını indirin. OzgurKal.aab, Play Console'a yüklenecek dosyadır."

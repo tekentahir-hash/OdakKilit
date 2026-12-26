@@ -1,6 +1,6 @@
-# OdakKilit Gizlilik Politikası
+# ÖzgürKal Gizlilik Politikası
 
-OdakKilit hiçbir kişisel veri toplamaz, saklamaz veya paylaşmaz. Uygulamada reklam ve analiz aracı yoktur.
+ÖzgürKal hiçbir kişisel veri toplamaz, saklamaz veya paylaşmaz. Uygulamada reklam ve analiz aracı yoktur.
 
 - **Kullanım erişimi:** Yalnızca kilit etkinken, ekranda hangi uygulamanın açık olduğunu anlamak için kullanılır. Bu bilgi kaydedilmez ve telefondan çıkmaz.
 - **Diğer uygulamaların üzerinde gösterme:** Kilit ekranını göstermek için kullanılır.

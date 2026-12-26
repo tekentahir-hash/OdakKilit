@@ -1,8 +1,8 @@
-# OdakKilit
+# ÖzgürKal
 
 Belirlediğiniz saatlerde yalnızca önceden seçtiğiniz uygulamalara izin veren, ücretsiz ve reklamsız Android odak uygulaması.
 
-**[APK'yı indir](../../releases/latest/download/OdakKilit.apk)** (Android 8.0 ve üzeri)
+**[APK'yı indir](../../releases/latest/download/OzgurKal.apk)** (Android 8.0 ve üzeri)
 
 - Şimdiden belli bir saate kadar kilit
 - Haftanın veya ayın belirli günlerinde, belirli saatlerde planlı kilit
