@@ -28,6 +28,7 @@ def wait(f, t=12):
 def ok(name, cond):
     print(("GECTI  " if cond else "KALDI  ") + name, flush=True)
     if not cond: fails.append(name); shot("KALDI_" + re.sub(r"\W+", "_", name)); print("   top=", top(), "overlay=", overlay(), flush=True)
+    if not cond: print("   baslayan ekranlar:", *[l[:260] for l in sh("logcat -d -b system,main -s ActivityTaskManager").splitlines() if "START u0" in l][-14:], sep="\n     ", flush=True)
 def tap(text):
     for _ in range(12):
         sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
