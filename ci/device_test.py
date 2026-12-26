@@ -30,7 +30,7 @@ def ok(name, cond):
     if not cond: fails.append(name); shot("KALDI_" + re.sub(r"\W+", "_", name)); print("   top=", top(), "overlay=", overlay(), flush=True)
 def tap(text):
     for _ in range(12):
-        sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
+        sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
         m = re.search(r'text="' + re.escape(text) + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
         if m:
             a, b, c, d = map(int, m.groups()); sh(f"input tap {(a+c)//2} {(b+d)//2}"); time.sleep(1.2); return True
@@ -104,6 +104,7 @@ if PART == "kilit":
     ok("Calarken kilit cekilir", wait(lambda: not overlay(), 6))
     sh("input keyevent KEYCODE_CALL"); time.sleep(3); shot("10_gorusme")
     ok("Cagri cevaplanir", "mCallState=2" in sh("dumpsys telephony.registry"))
+    sh("input keyevent HOME"); ok("Gorusmede ana ekran kilitli", wait(overlay, 10)); print("   ses modu:", re.findall(r"(?i)mode[^\n]*(?:RINGTONE|IN_CALL|NORMAL)[^\n]*", sh("dumpsys audio"))[:4]); shot("10b_gorusme_ana_ekran")
     start(CLOCK); time.sleep(1); sh("am start -a android.settings.SETTINGS"); ok("Gorusmede de ayarlar engelli", wait(lambda: overlay() and "settings" not in top()))
     adb("emu", "gsm", "cancel", "5551234"); time.sleep(2)
 
@@ -118,9 +119,11 @@ elif PART == "dayaniklilik":
     # 6) Süreç öldürülür, telefon yeniden başlatılır
     sh("input keyevent HOME"); old = pid(); sh(f"kill -9 {old}")
     ok("Surec olunce kilit geri gelir", wait(lambda: pid() not in ("", old) and overlay(), 90))
-    adb("reboot"); time.sleep(20); adb("wait-for-device")
+    sh("svc power reboot"); time.sleep(20); adb("wait-for-device")
     wait(lambda: sh("getprop sys.boot_completed").strip() == "1", 240); sh("input keyevent 82; wm dismiss-keyguard")
-    ok("Yeniden baslatinca kilit gelir", wait(overlay, 180)); shot("11_yeniden_baslatma")
+    ok("Yeniden baslatinca kilit gelir", wait(overlay, 120)); shot("11_yeniden_baslatma")
+    if fails:
+        print(sh(f"appops get {PKG}"), re.findall(r"android.title=[^\n]*", sh("dumpsys notification --noredact")), sh(f"dumpsys activity services {PKG}")[:1500], sh("logcat -d -s OdakKilit"), sep="\n")
 
 elif PART == "zaman":
     start(PKG); time.sleep(3); grant()

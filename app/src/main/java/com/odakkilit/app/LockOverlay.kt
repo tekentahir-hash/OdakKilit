@@ -33,7 +33,8 @@ class LockOverlay(private val ctx: Context) {
 
     fun show(until: Long) {
         if (root == null) attach()
-        countdown?.text = Format.remaining(until - System.currentTimeMillis())
+        val left = Format.remaining(until - System.currentTimeMillis())
+        countdown?.let { if (it.text.toString() != left) it.text = left }
         if (shownUntil != until) {
             shownUntil = until
             ends?.text = "Kilit ${Format.moment(until)} saatinde açılacak"

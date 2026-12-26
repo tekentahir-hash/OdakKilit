@@ -50,7 +50,7 @@ private fun Page(title: String, onBack: (() -> Unit)?, bottom: @Composable () ->
                 navigationIcon = { if (onBack != null) IconButton(onBack) { Icon(painterResource(R.drawable.ic_back), "Geri") } },
             )
         },
-        bottomBar = { Box(Modifier.navigationBarsPadding()) { bottom() } },
+        bottomBar = { Surface { Box(Modifier.navigationBarsPadding()) { bottom() } } },
         content = body,
     )
 }
