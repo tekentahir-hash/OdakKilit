@@ -127,8 +127,8 @@ class LockService : Service() {
 
     private fun notification(until: Long): Notification = Notification.Builder(this, LockController.CH_LOCK)
         .setSmallIcon(R.drawable.ic_lock)
-        .setContentTitle("Kilit etkin")
-        .setContentText("Bitiş: ${Format.moment(until)}")
+        .setContentTitle(Lang.wrap(this).getString(R.string.lock_active))
+        .setContentText(Lang.wrap(this).let { it.getString(R.string.ends_at, Format.moment(it, until)) })
         .setContentIntent(LockController.openApp(this, 1))
         .setOngoing(true).build()
 

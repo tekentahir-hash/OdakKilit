@@ -55,19 +55,22 @@ def grant():
 def seed(body):
     sh(f"am force-stop {PKG}")
     open("s.xml", "w").write("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>" + body + "</map>")
-    adb("push", "s.xml", f"/data/data/{PKG}/shared_prefs/store.xml")
     uid = sh(f"stat -c %u /data/data/{PKG}").strip()
+    d = f"/data/data/{PKG}/shared_prefs"; sh(f"mkdir -p {d}; chown {uid}:{uid} {d}; chmod 771 {d}; restorecon {d}")
+    adb("push", "s.xml", f"/data/data/{PKG}/shared_prefs/store.xml")
     sh(f"chown {uid}:{uid} /data/data/{PKG}/shared_prefs/store.xml; chmod 660 /data/data/{PKG}/shared_prefs/store.xml; restorecon /data/data/{PKG}/shared_prefs/store.xml")
 def quick(ms):
     now = int(sh("date +%s").strip()) * 1000
-    seed(f'<string name="quick">[{{&quot;start&quot;:{now-1000},&quot;end&quot;:{now+ms}}}]</string><long name="firstUse" value="{now}" />')
+    seed(f'<string name="quick">[{{&quot;start&quot;:{now-1000},&quot;end&quot;:{now+ms}}}]</string>')
     start(PKG); time.sleep(2); sh("input keyevent HOME")
 PART = sys.argv[2]
 
 if PART == "kilit":
     # 1) İzinler yokken izin ekranı
     start(PKG); time.sleep(4); shot("1_izinler")
-    sh("uiautomator dump /sdcard/u.xml"); ok("Izin ekrani acilista gelir", "Gerekli izinler" in sh("cat /sdcard/u.xml"))
+    sh("uiautomator dump /sdcard/u.xml"); ok("Izin ekrani acilista gelir", "Required permissions" in sh("cat /sdcard/u.xml"))
+    ok("Dil Turkce yapilir", tap("English") and tap("Türkçe")); time.sleep(2)
+    sh("uiautomator dump /sdcard/u.xml"); ok("Izin ekrani Turkce", "Gerekli izinler" in sh("cat /sdcard/u.xml")); shot("1b_izinler_tr")
     grant()
     sh("input keyevent HOME"); time.sleep(1); start(PKG); time.sleep(2)
     ok("Devam et", tap("Devam et")); shot("2_ana_ekran")
@@ -129,21 +132,29 @@ elif PART == "zaman":
     start(PKG); time.sleep(3); grant()
     # 7) Saat ilerleyince kilit biter; planlı kilit kendiliğinden başlar
     now = int(sh("date +%s").strip()) * 1000
-    seed(f'<string name="quick">[{{&quot;start&quot;:{now-1000},&quot;end&quot;:{now+45000}}}]</string><long name="firstUse" value="{now}" />')
+    seed(f'<string name="quick">[{{&quot;start&quot;:{now-1000},&quot;end&quot;:{now+45000}}}]</string>')
     start(PKG); time.sleep(2); sh("input keyevent HOME"); ok("Kisa kilit baslar", wait(overlay)); ok("Suresi dolunca acilir", wait(lambda: not overlay(), 60))
     ok("Servis durur", wait(lambda: "ServiceRecord" not in sh(f"dumpsys activity services {PKG}")))
     h, m, s = map(int, sh("date +%H:%M:%S").strip().split(":")); st = (h * 60 + m + (2 if s > 25 else 1)) % 1440
-    seed(f'<string name="schedules">[{{&quot;id&quot;:1,&quot;repeat&quot;:&quot;WEEKLY&quot;,&quot;days&quot;:[1,2,3,4,5,6,7],&quot;start&quot;:{st},&quot;end&quot;:{(st+60)%1440},&quot;enabled&quot;:true}}]</string><long name="firstUse" value="{now}" />')
+    seed(f'<string name="schedules">[{{&quot;id&quot;:1,&quot;repeat&quot;:&quot;WEEKLY&quot;,&quot;days&quot;:[1,2,3,4,5,6,7],&quot;start&quot;:{st},&quot;end&quot;:{(st+60)%1440},&quot;enabled&quot;:true}}]</string>')
     start(PKG); time.sleep(3); shot("12_plan_bekliyor"); sh("am start -a android.settings.SETTINGS"); ok("Plan oncesi telefon acik", not overlay() and "settings" in top())
     ok("Planli kilit kendiliginden baslar", wait(lambda: overlay() and "settings" not in top(), 130)); shot("13_planli_kilit")
 
-    # 8) Bir hafta sonra bağış bildirimi, yalnızca bir kez
-    now = int(sh("date +%s").strip()) * 1000
-    seed(f'<long name="firstUse" value="{now - 8*86400000}" />'); start(PKG); time.sleep(3)
-    n = sh("dumpsys notification --noredact"); ok("Bagis bildirimi 3 secenekli", "bir haftadır" in n and all(f'"{p} TL"' in n for p in (1, 5, 10)))
-    sh("cmd statusbar expand-notifications"); time.sleep(2); shot("14_bagis_bildirimi"); sh("cmd statusbar collapse")
-    ok("Bir kez gosterilir", 'name="donationAsked" value="true"' in sh(f"cat /data/data/{PKG}/shared_prefs/store.xml"))
-    sh(f"am start -n {PKG}/.MainActivity --es donate bagis_5"); time.sleep(5); shot("15_destek")
+    # 8) Bütün dillerde ana ekran, izin ekranı ve kilit ekranı
+    seed("")
+    NAMES = {"tr": ("Türkçe", "Telefon açık", "ve destek ol"), "ar": ("العربية", "الهاتف مفتوح", "وادعمها"), "fa": ("فارسی", "گوشی باز است", "و از آن حمایت کن"),
+             "zh": ("中文", "手机未锁定", "并支持巴勒斯坦"), "hi": ("हिन्दी", "फ़ोन खुला है", "और उसका साथ दें"), "es": ("Español", "Teléfono libre", "y apóyala"),
+             "fr": ("Français", "Téléphone libre", "et soutenez-la"), "en": ("English", "Phone is unlocked", "and support it")}
+    def dump(): sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); return sh("cat /sdcard/u.xml")
+    start(PKG); time.sleep(3); last = "English"
+    for code, (name, title, flag) in NAMES.items():
+        ok(f"Dil {code}", tap(last) and tap(name)); time.sleep(2); last = name
+        ok(f"Ana ekran {code}", wait(lambda: title in dump())); shot(f"dil_{code}_1")
+        sh("input swipe 500 1900 500 300 200"); time.sleep(1); ok(f"Filistin mesaji {code}", flag in dump()); shot(f"dil_{code}_2"); sh("input swipe 500 500 500 2100 200"); time.sleep(1)
+    ok("Bagis yok", "TL" not in dump())
+    for code in ("ar", "hi"):
+        tap(last); tap(NAMES[code][0]); time.sleep(2); last = NAMES[code][0]
+        quick(1800000); ok(f"Kilit ekrani {code}", wait(overlay)); time.sleep(1); shot(f"kilit_{code}"); seed(""); start(PKG); time.sleep(3)
 ok("Cokme yok", PKG not in sh("logcat -b crash -d"))
 print(sh("logcat -b crash -d")[-3000:])
 print("SONUC:", "TUMU GECTI" if not fails else "KALANLAR: " + "; ".join(fails)); sys.exit(bool(fails))

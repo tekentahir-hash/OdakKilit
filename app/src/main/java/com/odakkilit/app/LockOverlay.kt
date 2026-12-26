@@ -22,8 +22,10 @@ import android.widget.TextView
 import android.widget.Toast
 
 /** Her şeyin üstünde duran kilit ekranı: kalan süre, telefon düğmesi ve izinli uygulamalar. */
-class LockOverlay(private val ctx: Context) {
-    private val wm = ctx.getSystemService(WindowManager::class.java)
+class LockOverlay(private val service: Context) {
+    /** Seçili dildeki bağlam; kilit ekranı her açıldığında yenilenir. */
+    private var ctx = Lang.wrap(service)
+    private val wm = service.getSystemService(WindowManager::class.java)
     private var root: View? = null
     private var countdown: TextView? = null
     private var ends: TextView? = null
@@ -33,11 +35,11 @@ class LockOverlay(private val ctx: Context) {
 
     fun show(until: Long) {
         if (root == null) attach()
-        val left = Format.remaining(until - System.currentTimeMillis())
+        val left = Format.remaining(ctx, until - System.currentTimeMillis())
         countdown?.let { if (it.text.toString() != left) it.text = left }
         if (shownUntil != until) {
             shownUntil = until
-            ends?.text = "Kilit ${Format.moment(until)} saatinde açılacak"
+            ends?.text = ctx.getString(R.string.overlay_ends, Format.moment(ctx, until))
         }
     }
 
@@ -55,6 +57,7 @@ class LockOverlay(private val ctx: Context) {
     }
 
     private fun attach() {
+        ctx = Lang.wrap(service)
         val muted = Color.rgb(168, 184, 196)
         val accent = Color.rgb(94, 214, 180)
         val content = LinearLayout(ctx).apply {
@@ -65,11 +68,11 @@ class LockOverlay(private val ctx: Context) {
             content.addView(v, LinearLayout.LayoutParams(width, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(top) })
 
         add(ImageView(ctx).apply { setImageResource(R.drawable.ic_lock); setColorFilter(accent) }.also { it.minimumWidth = dp(40); it.minimumHeight = dp(40) }, 40)
-        add(text(18f, Color.WHITE, true).apply { text = "Odak zamanı" }, 12)
+        add(text(18f, Color.WHITE, true).apply { text = ctx.getString(R.string.overlay_title) }, 12)
         add(text(52f, Color.WHITE, true).apply { fontFeatureSettings = "tnum" }.also { countdown = it }, 8)
         add(text(15f, muted).also { ends = it }, 4)
         add(text(17f, Color.rgb(8, 38, 32), true).apply {
-            text = "Telefon"
+            text = ctx.getString(R.string.phone)
             setPadding(dp(40), dp(15), dp(40), dp(15))
             background = GradientDrawable().apply { cornerRadius = dp(28).toFloat(); setColor(accent) }
             isClickable = true
@@ -79,7 +82,7 @@ class LockOverlay(private val ctx: Context) {
         val pm = ctx.packageManager
         val chosen = Apps.effectiveAllowed(ctx, Store.get(ctx).allowed)
         val apps = Apps.selectable(ctx).filter { it.pkg in chosen && it.pkg in Store.get(ctx).allowed }
-        if (apps.isNotEmpty()) add(text(14f, muted).apply { text = "İzinli uygulamalar" }, 32)
+        if (apps.isNotEmpty()) add(text(14f, muted).apply { text = ctx.getString(R.string.allowed_apps) }, 32)
         apps.chunked(4).forEach { row ->
             val line = LinearLayout(ctx)
             row.forEach { app ->
@@ -102,6 +105,7 @@ class LockOverlay(private val ctx: Context) {
             override fun dispatchKeyEvent(event: KeyEvent) = event.keyCode == KeyEvent.KEYCODE_BACK || super.dispatchKeyEvent(event)
         }.apply {
             setBackgroundColor(Color.rgb(14, 27, 38))
+            layoutDirection = ctx.resources.configuration.layoutDirection
             addView(ScrollView(ctx).apply { addView(content); isVerticalScrollBarEnabled = false })
             setPadding(dp(20), dp(24), dp(20), dp(24))
             setOnApplyWindowInsetsListener { v, i ->
@@ -130,6 +134,6 @@ class LockOverlay(private val ctx: Context) {
     }
 
     private fun launch(block: () -> Unit) {
-        runCatching(block).onFailure { Toast.makeText(ctx, "Uygulama açılamadı", Toast.LENGTH_SHORT).show() }
+        runCatching(block).onFailure { Toast.makeText(ctx, ctx.getString(R.string.toast_app), Toast.LENGTH_SHORT).show() }
     }
 }

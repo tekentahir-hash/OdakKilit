@@ -8,6 +8,7 @@ Belirlediğiniz saatlerde yalnızca önceden seçtiğiniz uygulamalara izin vere
 - Haftanın veya ayın belirli günlerinde, belirli saatlerde planlı kilit
 - Kilit sürerken ayarlar ve izinli uygulamalar değiştirilemez, kilit iptal edilemez
 - Arama yapma ve çağrı alma her zaman açık
+- Türkçe, Arapça, Farsça, İngilizce, Çince, Hintçe, İspanyolca ve Fransızca
 - Her 24 saatte telefon en az 1 saat açık kalır (en uzun kilit 23 saat)
 
 ## Bilinen sınırlar

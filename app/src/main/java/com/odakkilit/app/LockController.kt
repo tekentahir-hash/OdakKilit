@@ -14,11 +14,14 @@ import android.os.Build
 import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
+import android.text.format.DateFormat
 import android.util.Log
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.util.Locale
 
 object Permissions {
@@ -35,41 +38,66 @@ object Permissions {
 }
 
 object Format {
-    private val tr: Locale = Locale.forLanguageTag("tr")
-    fun minutes(m: Int) = "%02d:%02d".format(Locale.ROOT, m / 60, m % 60)
+    private val Context.locale: Locale get() = resources.configuration.locales[0]
+
+    /** Rakamları dilin kendi rakamlarına çevirir (Arapça ve Farsça). */
+    fun digits(ctx: Context, text: String): String {
+        val zero = when (ctx.locale.language) { "ar" -> '٠'; "fa" -> '۰'; else -> return text }
+        return text.map { if (it in '0'..'9') zero + (it - '0') else it }.joinToString("")
+    }
+    fun number(ctx: Context, n: Int) = digits(ctx, n.toString())
+    fun minutes(ctx: Context, m: Int) = digits(ctx, "%02d:%02d".format(Locale.ROOT, m / 60, m % 60))
     /** Örn. "bugün 18:30", "yarın 07:00", "3 Mart Salı 09:00" */
-    fun moment(ms: Long): String {
+    fun moment(ctx: Context, ms: Long): String {
         val t = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
-        val hm = t.format(DateTimeFormatter.ofPattern("HH:mm", tr))
+        val hm = minutes(ctx, t.hour * 60 + t.minute)
         val today = LocalDate.now()
         return when (t.toLocalDate()) {
-            today -> "bugün $hm"
-            today.plusDays(1) -> "yarın $hm"
-            else -> t.format(DateTimeFormatter.ofPattern("d MMMM EEEE", tr)) + " " + hm
+            today -> ctx.getString(R.string.today, hm)
+            today.plusDays(1) -> ctx.getString(R.string.tomorrow, hm)
+            else -> {
+                val pattern = DateFormat.getBestDateTimePattern(ctx.locale, "EEEEdMMMM")
+                digits(ctx, t.format(DateTimeFormatter.ofPattern(pattern, ctx.locale))) + " " + hm
+            }
         }
     }
-    fun remaining(ms: Long): String {
+    fun remaining(ctx: Context, ms: Long): String {
         val s = (maxOf(0, ms) + 999) / 1000
-        return "%02d:%02d:%02d".format(Locale.ROOT, s / 3600, s / 60 % 60, s % 60)
+        return digits(ctx, "%02d:%02d:%02d".format(Locale.ROOT, s / 3600, s / 60 % 60, s % 60))
     }
+    fun duration(ctx: Context, minutes: Int): String {
+        fun part(id: Int, n: Int) = if (n > 0) ctx.resources.getQuantityString(id, n, number(ctx, n)) else null
+        return listOfNotNull(part(R.plurals.hours, minutes / 60), part(R.plurals.minutes, minutes % 60)).joinToString(" ")
+    }
+    fun days(ctx: Context, s: Schedule): String {
+        val sep = ctx.getString(R.string.list_sep)
+        return when {
+            s.repeat == Repeat.MONTHLY -> ctx.getString(R.string.month_list, s.days.sorted().joinToString(sep) { number(ctx, it) })
+            s.days.size == 7 -> ctx.getString(R.string.every_day)
+            s.days == setOf(1, 2, 3, 4, 5) -> ctx.getString(R.string.weekdays)
+            s.days == setOf(6, 7) -> ctx.getString(R.string.weekend)
+            else -> s.days.sorted().joinToString(sep) { dayName(ctx, it) }
+        }
+    }
+    fun dayName(ctx: Context, day: Int): String = DayOfWeek.of(day).getDisplayName(TextStyle.SHORT_STANDALONE, ctx.locale)
 }
 
 /** Kilit başlangıçlarını planlar, servisi başlatır ve kilit boyunca servisi ayakta tutar. */
 object LockController {
     const val CH_LOCK = "lock"
     const val CH_INFO = "info"
-    private const val DONATION_DELAY = 7 * LockMath.DAY
 
     fun channels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CH_LOCK, "Kilit durumu", NotificationManager.IMPORTANCE_LOW))
-        nm.createNotificationChannel(NotificationChannel(CH_INFO, "Bilgilendirme", NotificationManager.IMPORTANCE_DEFAULT))
+        val text = Lang.wrap(ctx)
+        nm.createNotificationChannel(NotificationChannel(CH_LOCK, text.getString(R.string.ch_lock), NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CH_INFO, text.getString(R.string.ch_info), NotificationManager.IMPORTANCE_DEFAULT))
     }
 
-    fun openApp(ctx: Context, code: Int, donate: String? = null): PendingIntent =
+    fun openApp(ctx: Context, code: Int): PendingIntent =
         PendingIntent.getActivity(
             ctx, code,
-            Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).apply { donate?.let { putExtra("donate", it) } },
+            Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
@@ -85,7 +113,6 @@ object LockController {
             if (Permissions.canLock(ctx)) startService(ctx) else warnMissing(ctx)
         } else {
             status.nextStart?.let { alarm(ctx, 1, it, wake = true) } ?: cancel(ctx, 1)
-            donation(ctx, store, now)
         }
     }
 
@@ -99,29 +126,10 @@ object LockController {
 
     private fun warnMissing(ctx: Context) = notify(
         ctx, 3, Notification.Builder(ctx, CH_INFO).setSmallIcon(R.drawable.ic_lock)
-            .setContentTitle("Kilit çalışmıyor: izin eksik")
-            .setContentText("Dokunup eksik izinleri verin.")
+            .setContentTitle(Lang.wrap(ctx).getString(R.string.warn_title))
+            .setContentText(Lang.wrap(ctx).getString(R.string.warn_text))
             .setContentIntent(openApp(ctx, 3)).setAutoCancel(true).build()
     )
-
-    private fun donation(ctx: Context, store: Store, now: Long) {
-        if (store.donationAsked) return
-        val due = store.firstUse + DONATION_DELAY
-        if (now < due) return alarm(ctx, 4, due, wake = false)
-        if (!Permissions.notifications(ctx)) return
-        store.donationAsked = true
-        val b = Notification.Builder(ctx, CH_INFO).setSmallIcon(R.drawable.ic_lock)
-            .setContentTitle("ÖzgürKal'ı bir haftadır kullanıyorsunuz")
-            .setContentText("İsterseniz tek seferlik küçük bir bağışla destek olabilirsiniz.")
-            .setStyle(Notification.BigTextStyle().bigText("İsterseniz tek seferlik küçük bir bağışla destek olabilirsiniz. Bağış yapmasanız da uygulama tüm özellikleriyle ücretsiz ve reklamsız kalır. Bu bildirim bir daha gösterilmez."))
-            .setContentIntent(openApp(ctx, 10, "")).setAutoCancel(true)
-        Donation.PRODUCTS.forEachIndexed { i, p ->
-            b.addAction(Notification.Action.Builder(null, p.fallbackPrice, openApp(ctx, 11 + i, p.id)).build())
-        }
-        notify(ctx, DONATION_NOTIFICATION, b.build())
-    }
-
-    const val DONATION_NOTIFICATION = 4
 
     private fun notify(ctx: Context, id: Int, n: Notification) =
         ctx.getSystemService(NotificationManager::class.java).notify(id, n)

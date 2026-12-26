@@ -25,15 +25,6 @@ class Store private constructor(private val prefs: SharedPreferences) {
     private val quick: List<Span>
         get() = JSONArray(prefs.getString("quick", "[]")).objects().map { Span(it.getLong("start"), it.getLong("end")) }
 
-    /** İlk açılış anı; bağış bildirimi bundan bir hafta sonra bir kez gösterilir. */
-    val firstUse: Long
-        get() = prefs.getLong("firstUse", 0L).takeIf { it > 0 }
-            ?: System.currentTimeMillis().also { prefs.edit().putLong("firstUse", it).apply() }
-
-    var donationAsked: Boolean
-        get() = prefs.getBoolean("donationAsked", false)
-        set(v) = prefs.edit().putBoolean("donationAsked", v).apply()
-
     fun status(now: Long = System.currentTimeMillis()) =
         LockMath.status(schedules, quick, now, ZoneId.systemDefault())
 

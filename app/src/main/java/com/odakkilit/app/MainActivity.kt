@@ -2,7 +2,7 @@ package com.odakkilit.app
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.NotificationManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -30,7 +30,6 @@ sealed interface Screen {
     data object Home : Screen
     data object Setup : Screen
     data object AppList : Screen
-    data object Support : Screen
     data class Edit(val schedule: Schedule?) : Screen
 }
 
@@ -55,7 +54,6 @@ private val colors = darkColorScheme(
 
 class MainActivity : ComponentActivity() {
     val store by lazy { Store.get(this) }
-    val donation by lazy { Donation(this) }
 
     var screen by mutableStateOf<Screen>(Screen.Home)
     var granted by mutableStateOf(Granted(false, false, false, false))
@@ -70,10 +68,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
-        store.firstUse
         refresh()
         if (!granted.canLock) screen = Screen.Setup
-        handle(intent)
         setContent {
             MaterialTheme(colors) {
                 Surface {
@@ -90,17 +86,11 @@ class MainActivity : ComponentActivity() {
                         Screen.Home -> HomeScreen(this)
                         Screen.Setup -> SetupScreen(this)
                         Screen.AppList -> AppListScreen(this)
-                        Screen.Support -> SupportScreen(this)
                         is Screen.Edit -> EditScreen(this, s.schedule)
                     }
                 }
             }
         }
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        handle(intent)
     }
 
     override fun onResume() {
@@ -109,18 +99,13 @@ class MainActivity : ComponentActivity() {
         LockController.tick(applicationContext)
     }
 
-    override fun onDestroy() {
-        donation.close()
-        super.onDestroy()
-    }
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(Lang.wrap(base))
 
-    /** Bağış bildiriminden gelindiyse ilgili tutarı açar. */
-    private fun handle(intent: Intent) {
-        val id = intent.getStringExtra("donate") ?: return
-        intent.removeExtra("donate")
-        getSystemService(NotificationManager::class.java).cancel(LockController.DONATION_NOTIFICATION)
-        screen = Screen.Support
-        if (Donation.PRODUCTS.any { it.id == id }) donation.give(id)
+    fun setLanguage(code: String) {
+        if (code == Lang.current(this)) return
+        Lang.set(this, code)
+        LockController.tick(applicationContext) // süren kilidin bildirimi de yeni dile geçer
+        recreate()
     }
 
     fun refresh() {
@@ -131,8 +116,8 @@ class MainActivity : ComponentActivity() {
     /** Sonucu bildirir; başarılıysa alarmları ve servisi günceller. */
     fun apply(result: Store.Result): Boolean {
         when (result) {
-            Store.Result.LOCKED -> toast("Kilit sürerken ayarlar değiştirilemez.")
-            Store.Result.LIMIT -> toast("Telefon her 24 saatte en az 1 saat açık kalmalı. Diğer planlarla toplam süreyi azaltın.")
+            Store.Result.LOCKED -> toast(getString(R.string.toast_locked))
+            Store.Result.LIMIT -> toast(getString(R.string.toast_limit))
             Store.Result.OK -> LockController.tick(applicationContext)
         }
         refresh()
@@ -143,7 +128,7 @@ class MainActivity : ComponentActivity() {
 
     private fun open(vararg intents: Intent) {
         for (i in intents) if (runCatching { startActivity(i) }.isSuccess) return
-        toast("Bu ayar telefonunuzda açılamadı. Ayarlar uygulamasından ÖzgürKal'ı bulun.")
+        toast(getString(R.string.toast_settings))
     }
 
     private val self get() = Uri.parse("package:$packageName")
