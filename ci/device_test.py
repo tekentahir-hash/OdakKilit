@@ -146,11 +146,16 @@ elif PART == "zaman":
              "zh": ("中文", "手机未锁定", "并支持巴勒斯坦"), "hi": ("हिन्दी", "फ़ोन खुला है", "और उसका साथ दें"), "es": ("Español", "Teléfono libre", "y apóyala"),
              "fr": ("Français", "Téléphone libre", "et soutenez-la"), "en": ("English", "Phone is unlocked", "and support it")}
     def dump(): sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); return sh("cat /sdcard/u.xml")
+    def box(text, x):
+        m = re.search(r'text="' + re.escape(text) + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x); return tuple(map(int, m.groups())) if m else None
+    WIDTH = int(re.findall(r"(\d+)x\d+", sh("wm size"))[-1])
     start(PKG); time.sleep(3); last = "English"
     for code, (name, title, flag) in NAMES.items():
         ok(f"Dil {code}", tap(last) and tap(name)); time.sleep(2); last = name
-        ok(f"Ana ekran {code}", wait(lambda: title in dump())); shot(f"dil_{code}_1")
-        sh("input swipe 500 1900 500 300 200"); time.sleep(1); ok(f"Filistin mesaji {code}", flag in dump()); shot(f"dil_{code}_2"); sh("input swipe 500 500 500 2100 200"); time.sleep(1)
+        ok(f"Ana ekran {code}", wait(lambda: title in dump())); b = box(name, dump()); print("   dil dugmesi", b)
+        ok(f"Yon {code}", bool(b) and ((b[0] + b[2]) / 2 < WIDTH / 2) == (code in ("ar", "fa"))); shot(f"dil_{code}_1")
+        sh("input swipe 500 1900 500 300 200"); time.sleep(1); x = dump(); b = box(flag, x); print("   serit", b)
+        ok(f"Filistin mesaji {code}", bool(b) and b[0] > WIDTH * 0.28 and b[2] <= WIDTH and b[3] > b[1]); shot(f"dil_{code}_2"); sh("input swipe 500 500 500 2100 200"); time.sleep(1)
     ok("Bagis yok", "TL" not in dump())
     for code in ("ar", "hi"):
         tap(last); tap(NAMES[code][0]); time.sleep(2); last = NAMES[code][0]
