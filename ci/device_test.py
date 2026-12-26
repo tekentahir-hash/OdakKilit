@@ -1,0 +1,132 @@
+"""İmzalı APK'yı gerçek emülatörde uçtan uca dener. Kullanım: device_test.py <apk>"""
+import re, subprocess, sys, time, os
+PKG = "com.odakkilit.app"
+OUT = "shots"; os.makedirs(OUT, exist_ok=True)
+fails = []
+
+def sh(cmd, check=False):
+    r = subprocess.run(["adb", "shell", cmd], capture_output=True, text=True, timeout=120)
+    return r.stdout + r.stderr
+def adb(*a): return subprocess.run(["adb", *a], capture_output=True, text=True, timeout=300)
+def shot(name):
+    with open(f"{OUT}/{name}.png", "wb") as f: f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
+def overlay():
+    w = sh("dumpsys window windows")
+    m = re.search(r"Window #\d+ Window\{[^\n]*OdakKilitEkrani\}:(.*?)(?=\n  Window #|\Z)", w, re.S)
+    return bool(m) and "isOnScreen=true" in m.group(1) and "isVisible=true" in m.group(1)
+def top():
+    m = re.search(r"(?:topResumedActivity|ResumedActivity)[=:]\s*ActivityRecord\{\S+ \S+ ([^/ ]+)/", sh("dumpsys activity activities"))
+    return m.group(1) if m else ""
+def wait(f, t=12):
+    end = time.time() + t
+    while time.time() < end:
+        if f(): return True
+        time.sleep(0.4)
+    return False
+def ok(name, cond):
+    print(("GECTI  " if cond else "KALDI  ") + name, flush=True)
+    if not cond: fails.append(name); shot("KALDI_" + re.sub(r"\W+", "_", name)); print("   top=", top(), "overlay=", overlay(), flush=True)
+def tap(text):
+    for _ in range(12):
+        sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
+        m = re.search(r'text="' + re.escape(text) + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+        if m:
+            a, b, c, d = map(int, m.groups()); sh(f"input tap {(a+c)//2} {(b+d)//2}"); time.sleep(1.2); return True
+        time.sleep(0.8)
+    print("   metin yok:", text, re.findall(r'text="([^"]+)"', x)[:40]); return False
+def launcher(p): return sh(f"cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {p}").split()[-1]
+def start(p): sh(f"am start -n '{launcher(p)}'")
+def installed(*c):
+    have = sh("pm list packages"); return next((p for p in c if re.search(rf"package:{re.escape(p)}\s", have)), None)
+def pid(): return sh(f"pidof {PKG}").strip()
+
+print(adb("install", "-r", sys.argv[1]).stdout)
+adb("root"); time.sleep(4); adb("wait-for-device")
+sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; input keyevent 82; wm dismiss-keyguard")
+CLOCK = installed("com.google.android.deskclock", "com.android.deskclock")
+DIALER = installed("com.google.android.dialer", "com.android.dialer")
+OTHER = installed("com.google.android.calendar", "com.android.calendar", "com.android.chrome", "com.android.contacts")
+print("clock", CLOCK, "dialer", DIALER, "other", OTHER)
+
+# 1) İzinler yokken izin ekranı
+start(PKG); time.sleep(4); shot("1_izinler")
+sh("uiautomator dump /sdcard/u.xml"); ok("Izin ekrani acilista gelir", "Gerekli izinler" in sh("cat /sdcard/u.xml"))
+sh(f"appops set {PKG} android:get_usage_stats allow; appops set {PKG} SYSTEM_ALERT_WINDOW allow; dumpsys deviceidle whitelist +{PKG}; pm grant {PKG} android.permission.POST_NOTIFICATIONS")
+sh("input keyevent HOME"); time.sleep(1); start(PKG); time.sleep(2)
+ok("Devam et", tap("Devam et")); shot("2_ana_ekran")
+
+# 2) Uygulama seçimi arayüzden
+ok("Uygulama listesi", tap("Uygulamaları seç")); time.sleep(2); shot("3_uygulamalar")
+label = {"com.google.android.deskclock": "Clock", "com.android.deskclock": "Clock"}[CLOCK]
+ok("Saat secilir", tap(label)); ok("Kaydedilir", tap("Kaydet"))
+ok("Plan ekrani", tap("Plan ekle")); shot("4_plan"); tap("Ayın günleri"); shot("5_plan_ay"); sh("input keyevent BACK"); time.sleep(1)
+
+# 3) Hızlı kilit
+ok("30 dakika", tap("30 dakika")); shot("6_onay"); ok("Kilitle", tap("Kilitle")); time.sleep(2); shot("7_kilitli_uygulama_ici")
+ok("Servis calisiyor", "LockService" in sh(f"dumpsys activity services {PKG}"))
+sh("input keyevent HOME"); ok("Ana ekranda kilit", wait(overlay)); time.sleep(1); shot("8_kilit_ekrani")
+sh("input keyevent BACK"); time.sleep(1); ok("Geri tusu kapatmaz", overlay())
+start(CLOCK); ok("Izinli uygulama acilir", wait(lambda: not overlay() and top() == CLOCK)); time.sleep(2); ok("Izinli uygulama acik kalir", top() == CLOCK and not overlay())
+if OTHER:
+    start(OTHER); ok("Izinsiz uygulama kapanir", wait(lambda: overlay() and top() != OTHER))
+for name, cmd in {
+    "Ayarlar": "am start -a android.settings.SETTINGS",
+    "Uygulama bilgisi": f"am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{PKG}",
+    "Ustte gosterme ayari": f"am start -a android.settings.action.MANAGE_OVERLAY_PERMISSION -d package:{PKG}",
+    "Kullanim erisimi ayari": "am start -a android.settings.USAGE_ACCESS_SETTINGS",
+    "Kaldirma penceresi": f"am start -a android.intent.action.DELETE -d package:{PKG}",
+}.items():
+    sh(cmd); time.sleep(0.5); t0 = time.time()
+    ok(f"{name} engellenir", wait(lambda: overlay() and not re.search("settings|packageinstaller", top()), 6)); print("   sure ~%.1f sn" % (time.time() - t0 + 0.5))
+start(DIALER); ok("Telefon uygulamasi acilir", wait(lambda: not overlay() and top() == DIALER))
+sh("input keyevent HOME"); wait(overlay); ok("Kilit ekranindaki Telefon dugmesi", tap("Telefon") and wait(lambda: not overlay() and top() == DIALER))
+
+# 4) Gelen ve giden çağrı
+sh("input keyevent HOME"); wait(overlay)
+adb("emu", "gsm", "call", "5551234"); time.sleep(4); shot("9_gelen_cagri")
+ok("Calarken kilit cekilir", wait(lambda: not overlay(), 6))
+sh("input keyevent KEYCODE_CALL"); time.sleep(3); shot("10_gorusme")
+ok("Cagri cevaplanir", "mCallState=2" in sh("dumpsys telephony.registry"))
+start(CLOCK); time.sleep(1); sh("am start -a android.settings.SETTINGS"); ok("Gorusmede de ayarlar engelli", wait(lambda: overlay() and "settings" not in top()))
+adb("emu", "gsm", "cancel", "5551234"); time.sleep(2)
+
+# 5) Ayar değişikliği yolu kapalı
+start(PKG); time.sleep(2); before = sh(f"cat /data/data/{PKG}/shared_prefs/store.xml")
+tap("Uygulamaları seç"); time.sleep(1); sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
+ok("Kilitte uygulama listesi acilmaz", "Uygulama ara" not in x and "Kilit etkin" in x)
+ok("Kilitte hizli kilit yok", "Bitiş saati seç" not in x); ok("Ayarlar degismedi", before == sh(f"cat /data/data/{PKG}/shared_prefs/store.xml"))
+
+# 6) Süreç öldürülür, telefon yeniden başlatılır
+sh("input keyevent HOME"); old = pid(); sh(f"kill -9 {old}")
+ok("Surec olunce kilit geri gelir", wait(lambda: pid() not in ("", old) and overlay(), 90))
+adb("reboot"); time.sleep(20); adb("wait-for-device")
+wait(lambda: sh("getprop sys.boot_completed").strip() == "1", 240); sh("input keyevent 82; wm dismiss-keyguard")
+ok("Yeniden baslatinca kilit gelir", wait(overlay, 180)); shot("11_yeniden_baslatma")
+
+# 7) Saat ilerleyince kilit biter; planlı kilit kendiliğinden başlar
+adb("root"); time.sleep(4); adb("wait-for-device")
+def seed(body):
+    sh(f"am force-stop {PKG}")
+    open("s.xml", "w").write("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>" + body + "</map>")
+    adb("push", "s.xml", f"/data/data/{PKG}/shared_prefs/store.xml")
+    uid = sh(f"stat -c %u /data/data/{PKG}").strip()
+    sh(f"chown {uid}:{uid} /data/data/{PKG}/shared_prefs/store.xml; chmod 660 /data/data/{PKG}/shared_prefs/store.xml; restorecon /data/data/{PKG}/shared_prefs/store.xml")
+now = int(sh("date +%s").strip()) * 1000
+seed(f'<string name="quick">[{{&quot;start&quot;:{now-1000},&quot;end&quot;:{now+45000}}}]</string><long name="firstUse" value="{now}" />')
+start(PKG); time.sleep(2); sh("input keyevent HOME"); ok("Kisa kilit baslar", wait(overlay)); ok("Suresi dolunca acilir", wait(lambda: not overlay(), 60))
+ok("Servis durur", wait(lambda: "ServiceRecord" not in sh(f"dumpsys activity services {PKG}")))
+h, m, s = map(int, sh("date +%H:%M:%S").strip().split(":")); st = (h * 60 + m + (2 if s > 25 else 1)) % 1440
+seed(f'<string name="schedules">[{{&quot;id&quot;:1,&quot;repeat&quot;:&quot;WEEKLY&quot;,&quot;days&quot;:[1,2,3,4,5,6,7],&quot;start&quot;:{st},&quot;end&quot;:{(st+60)%1440},&quot;enabled&quot;:true}}]</string><long name="firstUse" value="{now}" />')
+start(PKG); time.sleep(3); shot("12_plan_bekliyor"); sh("am start -a android.settings.SETTINGS"); ok("Plan oncesi telefon acik", not overlay() and "settings" in top())
+ok("Planli kilit kendiliginden baslar", wait(lambda: overlay() and "settings" not in top(), 130)); shot("13_planli_kilit")
+
+# 8) Bir hafta sonra bağış bildirimi, yalnızca bir kez
+now = int(sh("date +%s").strip()) * 1000
+seed(f'<long name="firstUse" value="{now - 8*86400000}" />'); start(PKG); time.sleep(3)
+n = sh("dumpsys notification --noredact"); ok("Bagis bildirimi 3 secenekli", "bir haftadır" in n and all(f'"{p} TL"' in n for p in (1, 5, 10)))
+sh("cmd statusbar expand-notifications"); time.sleep(2); shot("14_bagis_bildirimi"); sh("cmd statusbar collapse")
+ok("Bir kez gosterilir", 'name="donationAsked" value="true"' in sh(f"cat /data/data/{PKG}/shared_prefs/store.xml"))
+sh(f"am start -n {PKG}/.MainActivity --es donate bagis_5"); time.sleep(5); shot("15_destek")
+ok("Cokme yok", PKG not in sh("logcat -b crash -d"))
+print(sh("logcat -b crash -d")[-3000:])
+print("SONUC:", "TUMU GECTI" if not fails else "KALANLAR: " + "; ".join(fails)); sys.exit(bool(fails))
