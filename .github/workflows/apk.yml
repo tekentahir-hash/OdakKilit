@@ -24,7 +24,7 @@ jobs:
           KEYSTORE_FILE: ${{ runner.temp }}/release.jks
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
-          gradle testDebugUnitTest assembleRelease bundleRelease --stacktrace
+          gradle testDebugUnitTest assembleRelease bundleRelease --stacktrace --parallel
           cp app/build/outputs/apk/release/app-release.apk OdakKilit.apk
           cp app/build/outputs/bundle/release/app-release.aab OdakKilit.aab
           rm "$KEYSTORE_FILE"
@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { api: [30, 36] }
+      matrix: { api: [30, 36], part: [kilit, dayaniklilik, zaman] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -53,10 +53,10 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: python3 ci/device_test.py OdakKilit.apk
+          script: python3 ci/device_test.py OdakKilit.apk ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "ekran-${{ matrix.api }}", path: shots }
+        with: { name: "ekran-${{ matrix.api }}-${{ matrix.part }}", path: shots }
 
   release:
     needs: [build, device]

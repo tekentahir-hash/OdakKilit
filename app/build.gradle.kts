@@ -49,5 +49,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("com.android.billingclient:billing:8.3.0")
+    // Billing eski bir fragment sürümü getiriyor; izin isteme sonucu için 1.3+ gerekir.
+    implementation("androidx.fragment:fragment:1.8.9")
     testImplementation("junit:junit:4.13.2")
 }
