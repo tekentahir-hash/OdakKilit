@@ -39,6 +39,8 @@
     <string name="overlay_d">Pour placer l\'écran de verrouillage devant les applications non autorisées.</string>
     <string name="battery_t">Sans restriction de batterie</string>
     <string name="battery_d">Pour que le verrouillage démarre à l\'heure et ne soit pas fermé par le système.</string>
+    <string name="popup_t">Fenêtres contextuelles en arrière-plan</string>
+    <string name="popup_d">Sur les téléphones Xiaomi, cette autorisation est nécessaire pour fermer pendant le verrouillage les applications non autorisées et les paramètres. Sur la page qui s\'ouvre, autorisez l\'affichage de fenêtres contextuelles en arrière-plan.</string>
     <string name="guard_t">Protection des paramètres (recommandé)</string>
     <string name="guard_d">Utilise le service d\'accessibilité pour empêcher d\'ouvrir les paramètres et de désactiver le verrouillage pendant qu\'il est actif. Il voit seulement quelle application s\'est ouverte, ne peut pas lire le contenu de l\'écran et n\'enregistre ni ne partage rien. Activez ÖzgürKal dans la liste qui s\'ouvre.</string>
     <string name="notif_t">Notifications</string>

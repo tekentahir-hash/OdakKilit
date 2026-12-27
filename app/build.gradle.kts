@@ -25,6 +25,12 @@ android {
             keyPassword = System.getenv("KEYSTORE_PASSWORD")
         }
     }
+    // web: siteden indirilen APK. play: "Ayarları koruma" (erişilebilirlik) içeren Google Play sürümü.
+    flavorDimensions += "dagitim"
+    productFlavors {
+        create("web") { dimension = "dagitim" }
+        create("play") { dimension = "dagitim" }
+    }
     buildTypes {
         release {
             isMinifyEnabled = true

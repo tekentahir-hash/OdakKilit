@@ -39,6 +39,8 @@
     <string name="overlay_d">Para poner la pantalla de bloqueo delante de las aplicaciones no permitidas.</string>
     <string name="battery_t">Sin restricciones de batería</string>
     <string name="battery_d">Para que el bloqueo empiece a su hora y el sistema no lo cierre.</string>
+    <string name="popup_t">Ventanas emergentes en segundo plano</string>
+    <string name="popup_d">En los teléfonos Xiaomi hace falta este permiso para cerrar durante el bloqueo las aplicaciones no permitidas y los ajustes. En la página que se abre, permite mostrar ventanas emergentes en segundo plano.</string>
     <string name="guard_t">Protección de ajustes (recomendado)</string>
     <string name="guard_d">Usa el servicio de accesibilidad para que durante el bloqueo no se puedan abrir los ajustes ni desactivar el bloqueo. Solo ve qué aplicación se ha abierto, no puede leer lo que hay en pantalla y no guarda ni comparte nada. Activa ÖzgürKal en la lista que se abre.</string>
     <string name="notif_t">Notificaciones</string>

@@ -33,9 +33,9 @@ sealed interface Screen {
     data class Edit(val schedule: Schedule?) : Screen
 }
 
-data class Granted(val usage: Boolean, val overlay: Boolean, val battery: Boolean, val notifications: Boolean, val guard: Boolean) {
+data class Granted(val usage: Boolean, val overlay: Boolean, val battery: Boolean, val notifications: Boolean, val guard: Boolean, val popup: Boolean?) {
     val canLock get() = usage && overlay
-    val all get() = canLock && battery && notifications && guard
+    val all get() = canLock && battery && notifications && guard && popup != false
 }
 
 data class UiState(val allowed: Set<String>, val schedules: List<Schedule>, val status: LockStatus)
@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
     val store by lazy { Store.get(this) }
 
     var screen by mutableStateOf<Screen>(Screen.Home)
-    var granted by mutableStateOf(Granted(false, false, false, false, false))
+    var granted by mutableStateOf(Granted(false, false, false, false, false, null))
     var state by mutableStateOf(UiState(emptySet(), emptyList(), LockStatus(null, null)))
     var now by mutableLongStateOf(System.currentTimeMillis())
 
@@ -109,7 +109,7 @@ class MainActivity : ComponentActivity() {
     }
 
     fun refresh() {
-        granted = Granted(Permissions.usage(this), Permissions.overlay(this), Permissions.battery(this), Permissions.notifications(this), Permissions.guard(this))
+        granted = Granted(Permissions.usage(this), Permissions.overlay(this), Permissions.battery(this), Permissions.notifications(this), !Permissions.hasGuard(this) || Permissions.guard(this), Permissions.popup(this))
         state = UiState(store.allowed, store.schedules, store.status())
     }
 
@@ -136,6 +136,10 @@ class MainActivity : ComponentActivity() {
     fun askUsage() = open(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, self), Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
     fun askOverlay() = open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, self), Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
 
+    fun askPopup() = open(
+        Intent("miui.intent.action.APP_PERM_EDITOR").setPackage("com.miui.securitycenter").putExtra("extra_pkgname", packageName),
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, self),
+    )
     fun askGuard() = open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
 
     @SuppressLint("BatteryLife")

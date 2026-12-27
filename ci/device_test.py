@@ -55,7 +55,7 @@ GUARD = f"{PKG}/{PKG}.GuardService"
 def guard(on):
     sh(f"settings put secure enabled_accessibility_services {GUARD if on else chr(34) * 2}; settings put secure accessibility_enabled {int(on)}"); time.sleep(3)
 def guard_on(): return "ÖzgürKal" in "".join(re.findall(r"Bound services:.*", sh("dumpsys accessibility")))
-def grant(with_guard=True):
+def grant(with_guard=False):
     sh(f"appops set {PKG} android:get_usage_stats allow; appops set {PKG} SYSTEM_ALERT_WINDOW allow; dumpsys deviceidle whitelist +{PKG}; pm grant {PKG} android.permission.POST_NOTIFICATIONS")
     if with_guard: guard(True)
 def seed(body):

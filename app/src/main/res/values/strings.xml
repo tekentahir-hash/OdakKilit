@@ -40,6 +40,8 @@
     <string name="overlay_d">To put the lock screen in front of apps that aren\'t allowed.</string>
     <string name="battery_t">No battery restrictions</string>
     <string name="battery_d">So the lock starts exactly on time and the system doesn\'t close it.</string>
+    <string name="popup_t">Pop-up windows in the background</string>
+    <string name="popup_d">Xiaomi phones need this permission so that apps that aren\'t allowed, and Settings, can be closed during a lock. On the page that opens, allow displaying pop-up windows while running in the background.</string>
     <string name="guard_t">Settings protection (recommended)</string>
     <string name="guard_d">Uses the accessibility service so that Settings can\'t be opened and the lock can\'t be turned off during a lock. It only sees which app has opened, it can\'t read what\'s on the screen, and it doesn\'t record or share anything. Turn on ÖzgürKal in the list that opens.</string>
     <string name="notif_t">Notifications</string>

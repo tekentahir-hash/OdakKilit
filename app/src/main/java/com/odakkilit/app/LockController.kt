@@ -34,10 +34,22 @@ object Permissions {
     fun overlay(ctx: Context) = Settings.canDrawOverlays(ctx)
     fun battery(ctx: Context) = ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
     fun notifications(ctx: Context) = ctx.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+    val xiaomi = Build.MANUFACTURER.lowercase(Locale.ROOT) in setOf("xiaomi", "redmi", "poco")
+    /**
+     * Xiaomi'nin "arka planda açılır pencere" izni; kapalıyken kilit, açılan uygulamayı arka plana atamaz.
+     * Resmî bir sorgusu olmadığı için durum okunamazsa null döner.
+     */
+    fun popup(ctx: Context): Boolean? = if (!xiaomi) true else runCatching {
+        val check = AppOpsManager::class.java.getMethod("checkOpNoThrow", Int::class.java, Int::class.java, String::class.java)
+        check.invoke(ctx.getSystemService(AppOpsManager::class.java), 10021, Process.myUid(), ctx.packageName) == AppOpsManager.MODE_ALLOWED
+    }.getOrNull()
     /** Kilidin çalışması için olmazsa olmazlar. */
     fun canLock(ctx: Context) = usage(ctx) && (overlay(ctx) || guard(ctx))
+    /** Bu sürümde "Ayarları koruma" var mı; siteden indirilen APK'da yoktur. */
+    fun hasGuard(ctx: Context) = runCatching { ctx.packageManager.getServiceInfo(ComponentName(ctx, GuardService::class.java), 0) }.isSuccess
     /** "Ayarları koruma" (erişilebilirlik hizmeti) açık mı. */
     fun guard(ctx: Context): Boolean {
+        if (!hasGuard(ctx)) return false
         val own = ComponentName(ctx, GuardService::class.java)
         return Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
             .split(':').any { ComponentName.unflattenFromString(it) == own }

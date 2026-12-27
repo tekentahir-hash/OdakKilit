@@ -24,12 +24,14 @@ jobs:
           KEYSTORE_FILE: ${{ runner.temp }}/release.jks
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
-          gradle testDebugUnitTest assembleRelease bundleRelease --stacktrace --parallel
-          cp app/build/outputs/apk/release/app-release.apk OzgurKal.apk
-          cp app/build/outputs/bundle/release/app-release.aab OzgurKal.aab
+          gradle testPlayDebugUnitTest assembleRelease bundlePlayRelease --stacktrace --parallel
+          cp app/build/outputs/apk/web/release/app-web-release.apk OzgurKal.apk
+          cp app/build/outputs/apk/play/release/app-play-release.apk OzgurKal-korumali.apk
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab OzgurKal.aab
+          python3 ci/check_apk.py OzgurKal.apk OzgurKal-korumali.apk
           rm "$KEYSTORE_FILE"
       - uses: actions/upload-artifact@v4
-        with: { name: uygulama, path: "OzgurKal.*" }
+        with: { name: uygulama, path: "OzgurKal*.a*" }
 
   device:
     needs: build
@@ -53,7 +55,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: python3 ci/device_test.py OzgurKal.apk ${{ matrix.part }}
+          script: python3 ci/device_test.py ${{ matrix.part == 'dayaniklilik' && 'OzgurKal-korumali.apk' || 'OzgurKal.apk' }} ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "ekran-${{ matrix.api }}-${{ matrix.part }}", path: shots }
@@ -68,6 +70,6 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}" OzgurKal.apk OzgurKal.aab \
+          gh release create "v1.0.${{ github.run_number }}" OzgurKal.apk OzgurKal-korumali.apk OzgurKal.aab \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "ÖzgürKal 1.0.${{ github.run_number }}" \
-            --notes "Telefona kurmak için OzgurKal.apk dosyasını indirin. OzgurKal.aab, Play Console'a yüklenecek dosyadır."
+            --notes "Telefona kurmak için OzgurKal.apk dosyasını indirin. OzgurKal-korumali.apk erişilebilirlik kullanan sürümdür; Play Protect tarayıcıdan kurulmasını engelleyebilir. OzgurKal.aab, Play Console'a yüklenecek dosyadır."

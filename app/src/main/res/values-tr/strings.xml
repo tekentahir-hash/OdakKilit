@@ -39,6 +39,8 @@
     <string name="overlay_d">İzinli olmayan uygulamaların önüne kilit ekranını koymak için.</string>
     <string name="battery_t">Pil kısıtlamasından muaf tutma</string>
     <string name="battery_d">Kilidin tam saatinde başlaması ve sistem tarafından kapatılmaması için.</string>
+    <string name="popup_t">Arka planda açılır pencere</string>
+    <string name="popup_d">Xiaomi telefonlarda, kilit sürerken izinsiz uygulamaların ve Ayarlar\'ın kapatılabilmesi için gerekir. Açılan sayfada arka planda çalışırken açılır pencere gösterme iznini verin.</string>
     <string name="guard_t">Ayarları koruma (önerilir)</string>
     <string name="guard_d">Kilit sürerken Ayarlar açılıp kilit kapatılamasın diye erişilebilirlik hizmetini kullanır. Yalnızca hangi uygulamanın açıldığını görür, ekranda yazanları okuyamaz, hiçbir şeyi kaydetmez ve paylaşmaz. Açılan listede ÖzgürKal\'ı bulup açın.</string>
     <string name="notif_t">Bildirimler</string>
