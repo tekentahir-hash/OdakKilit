@@ -26,9 +26,10 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
           gradle testPlayDebugUnitTest assembleRelease bundlePlayRelease --stacktrace --parallel
           cp app/build/outputs/apk/web/release/app-web-release.apk OzgurKal.apk
-          cp app/build/outputs/apk/play/release/app-play-release.apk OzgurKal-korumali.apk
+          cp app/build/outputs/apk/korumali/release/app-korumali-release.apk OzgurKal-korumali.apk
+          cp app/build/outputs/apk/play/release/app-play-release.apk OzgurKal-play.apk
           cp app/build/outputs/bundle/playRelease/app-play-release.aab OzgurKal.aab
-          python3 ci/check_apk.py OzgurKal.apk OzgurKal-korumali.apk
+          python3 ci/check_apk.py OzgurKal.apk OzgurKal-play.apk OzgurKal-korumali.apk
           rm "$KEYSTORE_FILE"
       - uses: actions/upload-artifact@v4
         with: { name: uygulama, path: "OzgurKal*.a*" }
@@ -55,7 +56,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: python3 ci/device_test.py ${{ matrix.part == 'dayaniklilik' && 'OzgurKal-korumali.apk' || 'OzgurKal.apk' }} ${{ matrix.part }}
+          script: python3 ci/device_test.py ${{ matrix.part == 'dayaniklilik' && 'OzgurKal-korumali.apk' || (matrix.part == 'kilit' && matrix.api == 36) && 'OzgurKal-play.apk' || 'OzgurKal.apk' }} ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "ekran-${{ matrix.api }}-${{ matrix.part }}", path: shots }

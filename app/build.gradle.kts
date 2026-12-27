@@ -25,11 +25,16 @@ android {
             keyPassword = System.getenv("KEYSTORE_PASSWORD")
         }
     }
-    // web: siteden indirilen APK. play: "Ayarları koruma" (erişilebilirlik) içeren Google Play sürümü.
+    // web: siteden indirilen APK. play: Google Play sürümü. korumali: "Ayarları koruma" (erişilebilirlik) içeren sürüm.
     flavorDimensions += "dagitim"
     productFlavors {
         create("web") { dimension = "dagitim" }
         create("play") { dimension = "dagitim" }
+        create("korumali") { dimension = "dagitim" }
+    }
+    sourceSets {
+        getByName("play").java.srcDir("src/destek_yok/java")
+        getByName("korumali").java.srcDir("src/destek_yok/java")
     }
     buildTypes {
         release {
