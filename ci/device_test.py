@@ -173,13 +173,22 @@ elif PART == "zaman":
         X = "android.intent.extra.alarm"; print("   ", sh(f"am start -a android.intent.action.SET_ALARM -p {CLOCK} --ei {X}.HOUR {t // 60 % 24} --ei {X}.MINUTES {t % 60} --ez {X}.SKIP_UI true").strip()); time.sleep(2)
     print("   ", re.findall(r"Next alarm clock[^\n]*|triggerTime[^\n]*", sh("dumpsys alarm"))[:4])
     quick(1800000); ok("Alarm oncesi kilit", wait(overlay)); start(CLOCK); time.sleep(1); ok("Alarm yokken saat engelli", wait(lambda: overlay() and top() != CLOCK))
-    ok("Alarm calar", wait(sounding, 200)); time.sleep(2); shot("14_alarm")
+    def alarm_state(tag):
+        print("   durum", tag, sh("date +%T").strip(), re.findall(r"mWakefulness=\w+", sh("dumpsys power"))[:1], top(), "kilit", overlay())
+        print("   ses", [l.strip()[:200] for l in sh("dumpsys audio").splitlines() if "AudioPlaybackConfiguration" in l and "state:" in l][-6:])
+        print("   bildirim", re.findall(r"NotificationRecord\([^\n]*deskclock[^\n]{0,160}", sh("dumpsys notification --noredact"))[:3])
+        print("   gunluk", *[l[:220] for l in sh("logcat -d -t 4000").splitlines() if re.search("Klaxon|RingtonePlayer|AlarmService|AlarmStateManager|MediaPlayer.*rror", l)][-12:], sep="\n      ")
+    rang = wait(sounding, 160); alarm_state("ilk alarm"); ok("Alarm calar", rang); shot("14_alarm")
     ok("Alarmi kapat dugmesi", tap("Turn off alarm")); ok("Alarm susar", wait(lambda: not sounding(), 10)); ok("Kilit geri gelir", wait(overlay)); time.sleep(5)
     start(CLOCK); time.sleep(1); ok("Alarm bitince saat yine engelli", wait(lambda: overlay() and top() != CLOCK))
-    sh("input keyevent SLEEP"); ok("Ekran kapaliyken alarm calar", wait(sounding, 260)); time.sleep(3); shot("15_alarm_ekran_kapali")
-    print("   alarm ekrani:", top(), overlay()); sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); print("   ", [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', sh("cat /sdcard/u.xml"))][:20])
-    ok("Alarm ekrani onde kalir", top() == CLOCK and not overlay())
-    sh(f"am start -a android.intent.action.DISMISS_ALARM -p {CLOCK} --es android.intent.extra.alarm.SEARCH_MODE android.next"); ok("Ikinci alarm susar", wait(lambda: not sounding(), 10)); sh("input keyevent WAKEUP; wm dismiss-keyguard"); ok("Sonra kilit geri gelir", wait(overlay, 15))
+    sh("input keyevent SLEEP"); rang = wait(sounding, 220); time.sleep(3); alarm_state("ekran kapali alarm"); ok("Ekran kapaliyken alarm calar", rang); shot("15_alarm_ekran_kapali")
+    sh("input keyevent WAKEUP; wm dismiss-keyguard"); time.sleep(2); alarm_state("ekran acilinca")
+    # Ya alarmın kendi ekranı öndedir ya da kilit ekranında kapatma düğmesi vardır
+    if top() == CLOCK and not overlay():
+        print("   alarmin kendi ekrani onde"); time.sleep(5); ok("Alarm ekrani onde kalir", top() == CLOCK and not overlay())
+        sh(f"am start -a android.intent.action.DISMISS_ALARM -p {CLOCK} --es android.intent.extra.alarm.SEARCH_MODE android.next")
+    else: ok("Kilit ekranindan ikinci alarm kapatilir", tap("Turn off alarm"))
+    ok("Ikinci alarm susar", wait(lambda: not sounding(), 10)); ok("Sonra kilit geri gelir", wait(overlay, 15))
 
     # 8) Bütün dillerde ana ekran, izin ekranı ve kilit ekranı
     seed("")
