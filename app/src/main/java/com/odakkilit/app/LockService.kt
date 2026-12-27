@@ -85,6 +85,7 @@ class LockService : Service() {
         if (getSystemService(AudioManager::class.java).mode == AudioManager.MODE_RINGTONE) return overlay.hide()
         val front = tracker.current()
         val blocked = tracker.blocked(allowed, packageName)
+        if (front.none { it in guarded }) GuardService.instance?.clear()
         if (front.isNotEmpty() && blocked.isEmpty()) return overlay.hide()
         // Ayarlar gibi bazı ekranlar üstteki pencereleri gizleyebildiği için uygulama ayrıca arka plana atılır.
         if (blocked.any { it != home } && SystemClock.elapsedRealtime() - lastKick > if (blocked.any { it in guarded }) 300 else 700) {

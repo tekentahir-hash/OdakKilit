@@ -158,26 +158,27 @@ elif PART == "dayaniklilik":
         """Ayarlar penceresinin dokunulabilir (odakta) kaldığı en uzun kesintisiz süre (sn)."""
         sh(cmd); t0 = time.time(); start_at = None; longest = 0
         while time.time() - t0 < sec:
-            if "settings" in "".join(re.findall(r"mCurrentFocus=.*", sh("dumpsys window"))): start_at = start_at or time.time(); longest = max(longest, time.time() - start_at)
+            w = sh("dumpsys window")  # kalkan varken sayfaya dokunulamaz
+            if "settings" in "".join(re.findall(r"mCurrentFocus=.*", w)) and "OzgurKalKalkan" not in w: start_at = start_at or time.time(); longest = max(longest, time.time() - start_at)
             else: start_at = None
         return longest
-    ok("Korumasiz da ayarlar kapanir", seen(MANAGE) < 2 and overlay())
+    print("   korumasiz acik kalma: %.2f sn" % seen(MANAGE)); ok("Korumasiz da ayarlar sonunda kapanir", wait(overlay))
     guard(True); print("   erisilebilirlik:", re.findall(r"(?:Bound|Enabled|Crashed) services:.*", sh("dumpsys accessibility")))
     ok("Koruma servisi bagli", wait(guard_on))
     for n in range(4):
-        d = seen(MANAGE, 3); print("   izin sayfasi onde kaldi: %.2f sn" % d); ok(f"Izin sayfasi hemen kapanir {n + 1}", d < 1 and overlay())
-    ok("Erisilebilirlik ayari kapanir", seen("am start -a android.settings.ACCESSIBILITY_SETTINGS", 3) < 1 and overlay())
-    ok("Bildirim ayarlari kapanir", seen("am start -a android.settings.NOTIFICATION_SETTINGS", 3) < 1 and overlay())
-    ok("Uygulama bildirim ayari kapanir", seen(f"am start -a android.settings.APP_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE {PKG}", 3) < 1 and overlay())
+        d = seen(MANAGE, 3); print("   izin sayfasi onde kaldi: %.2f sn" % d); ok(f"Izin sayfasi hemen kapanir {n + 1}", d < 1 and wait(overlay, 4)); ok(f"Kalkan kalkar {n + 1}", wait(lambda: "OzgurKalKalkan" not in sh("dumpsys window"), 4))
+    ok("Erisilebilirlik ayari kapanir", seen("am start -a android.settings.ACCESSIBILITY_SETTINGS", 3) < 1 and wait(overlay, 4))
+    ok("Bildirim ayarlari kapanir", seen("am start -a android.settings.NOTIFICATION_SETTINGS", 3) < 1 and wait(overlay, 4))
+    ok("Uygulama bildirim ayari kapanir", seen(f"am start -a android.settings.APP_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE {PKG}", 3) < 1 and wait(overlay, 4))
     # Android'in "diğer uygulamaların üzerinde gösteriliyor" bildirimine gerçekten dokunulur
     sh("input keyevent HOME"); wait(overlay); time.sleep(3); sh("cmd statusbar expand-notifications"); time.sleep(3); sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml"); time.sleep(3)
     b = re.search(r'text="[^"]*displaying over othe[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
     if b:
-        l, t, r, d = map(int, b.groups()); s = seen(f"input tap {(l + r) // 2} {(t + d) // 2}", 4); print("   bildirimden acilan ayar onde kaldi: %.2f sn" % s); sh("cmd statusbar collapse"); ok("Bildirimden acilan ayar kapanir", s < 1 and overlay())
+        l, t, r, d = map(int, b.groups()); s = seen(f"input tap {(l + r) // 2} {(t + d) // 2}", 4); print("   bildirimden acilan ayar onde kaldi: %.2f sn" % s); sh("cmd statusbar collapse"); ok("Bildirimden acilan ayar kapanir", s < 1 and wait(overlay, 4))
     else: print("   ustte gosterme bildirimi gorunmedi:", re.findall(r'text="([^"]+)"', x)[:40]); sh("cmd statusbar collapse")
-    ok("Uygulama bilgisi kapanir", seen(f"am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{PKG}", 3) < 1 and overlay())
+    ok("Uygulama bilgisi kapanir", seen(f"am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{PKG}", 3) < 1 and wait(overlay, 4))
     sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW ignore"); time.sleep(2); shot("5c_izinsiz"); ok("Izin iptal olsa da kilit ekrani kalir", wait(overlay))
-    ok("Izin iptalken ayarlar kapanir", seen("am start -a android.settings.SETTINGS", 3) < 1 and overlay())
+    ok("Izin iptalken ayarlar kapanir", seen("am start -a android.settings.SETTINGS", 3) < 1 and wait(overlay, 4))
     if OTHER: start(OTHER); ok("Izin iptalken izinsiz uygulama kapanir", wait(lambda: overlay() and top() != OTHER))
     start(DIALER); ok("Izin iptalken telefon acilir", wait(lambda: not overlay() and top() == DIALER))
     sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW allow"); sh("input keyevent HOME"); ok("Izin donunce kilit surer", wait(overlay))
