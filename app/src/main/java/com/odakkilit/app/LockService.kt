@@ -19,7 +19,8 @@ import android.util.Log
 class LockService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var overlay: LockOverlay
-    private var tracker = ForegroundTracker()
+    private var helpers: Set<String> = Apps.helpers
+    private var tracker = ForegroundTracker { helpers }
     private var lastEvent = 0L
     private var seenAtLast = 0
     private var allowed: Set<String> = emptySet()
@@ -81,7 +82,7 @@ class LockService : Service() {
         // Telefon çalarken hiçbir şey çağrının önüne geçmez.
         if (getSystemService(AudioManager::class.java).mode == AudioManager.MODE_RINGTONE) return overlay.hide()
         val front = tracker.current()
-        val blocked = front - allowed
+        val blocked = tracker.blocked(allowed, packageName)
         if (front.isNotEmpty() && blocked.isEmpty()) return overlay.hide()
         overlay.show(until)
         // Ayarlar gibi bazı ekranlar üstteki pencereleri gizleyebildiği için uygulama ayrıca arka plana atılır.
@@ -93,14 +94,16 @@ class LockService : Service() {
 
     private fun refreshPackages() {
         packagesAt = SystemClock.elapsedRealtime()
-        allowed = Apps.effectiveAllowed(this, Store.get(this).allowed)
+        val chosen = Store.get(this).allowed
+        allowed = Apps.effectiveAllowed(this, chosen)
+        helpers = Apps.helpers - chosen
         home = Apps.defaultHome(this)
     }
 
     @Suppress("DEPRECATION")
     private fun readEvents(now: Long) {
         if (lastEvent == 0L || now < lastEvent) {
-            tracker = ForegroundTracker()
+            tracker = ForegroundTracker { helpers }
             lastEvent = now - LockMath.DAY
             seenAtLast = 0
         }

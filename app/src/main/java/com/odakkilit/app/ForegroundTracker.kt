@@ -4,7 +4,7 @@ package com.odakkilit.app
  * Kullanım olaylarından ekranda hangi uygulamaların olduğunu çıkarır.
  * Bölünmüş ekranda birden çok uygulama aynı anda "resumed" olabilir; hepsi raporlanır.
  */
-class ForegroundTracker {
+class ForegroundTracker(private val helpers: () -> Set<String> = { emptySet() }) {
     enum class Kind { RESUMED, PAUSED, STOPPED, RESET }
 
     private val resumed = LinkedHashMap<String, String>()
@@ -12,7 +12,11 @@ class ForegroundTracker {
     private var lastKey: String? = null
     private var lastPackage: String? = null
 
-    fun on(kind: Kind, pkg: String, cls: String?) {
+    /** Yardımcı pencereler sayılmadan en son öne gelen uygulama. */
+    private var owner: String? = null
+
+    fun on(kind: Kind, source: String, cls: String?) {
+        val pkg = if (source == GMS && cls != null && quake.containsMatchIn(cls)) ALERT else source
         val key = "$pkg/$cls"
         when (kind) {
             Kind.RESUMED -> {
@@ -23,14 +27,28 @@ class ForegroundTracker {
                 resumed[key] = pkg
                 lastKey = key
                 lastPackage = pkg
+                if (pkg !in helpers() && pkg != ALERT) owner = pkg
             }
             Kind.PAUSED -> { resumed.remove(key); suspect.remove(key) }
             // Aynı sınıfın eski kopyası kapanıyor olabilir: son öne gelen hemen silinmez, sadece şüpheli sayılır.
             Kind.STOPPED -> if (key in resumed) { if (key == lastKey) suspect += key else resumed.remove(key) }
-            Kind.RESET -> { resumed.clear(); suspect.clear(); lastKey = null; lastPackage = null }
+            Kind.RESET -> { resumed.clear(); suspect.clear(); lastKey = null; lastPackage = null; owner = null }
         }
     }
 
     fun current(): Set<String> =
         if (resumed.isNotEmpty()) resumed.values.toSet() else setOfNotNull(lastPackage)
+
+    /** Ekrandakilerden kilidin önünde kalamayacak olanlar. [self] kilit uygulamasının kendisidir. */
+    fun blocked(allowed: Set<String>, self: String): Set<String> {
+        val helperOk = owner != self && owner in allowed
+        return current().filterTo(HashSet()) { if (it in helpers()) !helperOk else it !in allowed }
+    }
+
+    companion object {
+        private const val GMS = "com.google.android.gms"
+        /** Google Play Hizmetleri'nin tam ekran deprem uyarısı; can güvenliği için engellenmez. */
+        const val ALERT = "deprem-uyarisi"
+        private val quake = Regex("quake|ealert|\\beew", RegexOption.IGNORE_CASE)
+    }
 }

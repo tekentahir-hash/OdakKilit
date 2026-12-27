@@ -15,13 +15,20 @@ data class AppInfo(val pkg: String, val label: String, val icon: Drawable)
 object Apps {
     private val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
 
-    /** Android'in kendi pencereleri: çağrı ekranı, izin sorusu, paylaşım/dosya seçici, acil durum. */
-    private val system = setOf(
-        "android", "com.android.systemui", "com.android.phone", "com.android.server.telecom",
-        "com.google.android.permissioncontroller", "com.android.permissioncontroller",
+    /**
+     * İzin sorusu, paylaşım/dosya seçici, Google hesap pencereleri gibi yardımcı ekranlar.
+     * Tek başlarına kilidin önüne geçemez; yalnızca izinli bir uygulamanın içinden açılınca görünürler.
+     */
+    val helpers = setOf(
+        "android", "com.google.android.permissioncontroller", "com.android.permissioncontroller",
         "com.android.intentresolver", "com.google.android.gms",
         "com.google.android.documentsui", "com.android.documentsui",
         "com.google.android.providers.media.module", "com.android.providers.media.module",
+    )
+
+    /** Her koşulda açık kalan sistem ekranları: çağrı, acil durum ve afet uyarıları. */
+    private val system = setOf(
+        "com.android.systemui", "com.android.phone", "com.android.server.telecom", ForegroundTracker.ALERT,
         "com.android.emergency", "com.google.android.apps.safetyhub", "com.sec.android.app.safetyassurance",
         "com.google.android.cellbroadcastreceiver", "com.android.cellbroadcastreceiver",
         "com.google.android.cellbroadcastreceiver.module", "com.android.cellbroadcastreceiver.module",

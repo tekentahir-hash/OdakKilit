@@ -70,4 +70,25 @@ class LockTest {
         f.on(RESUMED, "home", "H")
         assertEquals(setOf("home"), f.current())
     }
+
+    @Test fun helperWindowsNeedAllowedOwner() {
+        val gms = "com.google.android.gms"; val ok = setOf("clock", "me", ForegroundTracker.ALERT)
+        val f = ForegroundTracker { setOf(gms) }
+        fun open(p: String, c: String = "X") { f.on(RESUMED, p, c); }
+        fun leave(p: String, c: String = "X") = f.on(PAUSED, p, c)
+        // Ana ekrandayken kendiliğinden açılan pencere engellenir.
+        open("home"); leave("home"); open(gms)
+        assertEquals(setOf(gms), f.blocked(ok, "me"))
+        // İzinli uygulamanın içinden açılan pencere kalır.
+        leave(gms); open("clock"); leave("clock"); open(gms)
+        assertEquals(emptySet<String>(), f.blocked(ok, "me"))
+        // Ana ekrana dönülünce hak biter; kilit uygulamasının kendisi de hak vermez.
+        leave(gms); open("home"); leave("home"); open(gms)
+        assertEquals(setOf(gms), f.blocked(ok, "me"))
+        leave(gms); open("me"); leave("me"); open(gms)
+        assertEquals(setOf(gms), f.blocked(ok, "me"))
+        // Deprem uyarısı engellenmez.
+        leave(gms); open("home"); leave("home"); open(gms, "com.google.android.gms.location.quake.ealert.AlertActivity")
+        assertEquals(emptySet<String>(), f.blocked(ok, "me"))
+    }
 }

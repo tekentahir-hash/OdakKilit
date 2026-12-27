@@ -112,6 +112,16 @@ if PART == "kilit":
     }.items():
         sh(cmd); time.sleep(0.5); t0 = time.time()
         ok(f"{name} engellenir", wait(lambda: overlay() and not re.search("settings|packageinstaller", top()), 6)); print("   sure ~%.1f sn" % (time.time() - t0 + 0.5))
+    # Yardımcı pencereler kendiliğinden öne geçemez, izinli uygulamanın içinden açılınca kalır
+    PICK = "am start -a android.intent.action.OPEN_DOCUMENT -c android.intent.category.OPENABLE -t '*/*'"
+    helper = lambda: re.search("documentsui|com.google.android.gms", top())
+    sh("input keyevent HOME"); wait(overlay); time.sleep(1); print("   ", sh(PICK).strip()); time.sleep(0.5)
+    ok("Dosya secici one gecemez", wait(lambda: overlay() and not helper(), 6)); time.sleep(3); ok("Kilit onde kalir", overlay() and not helper())
+    out = sh("am start -n com.google.android.gms/.app.settings.GoogleSettingsLink"); print("   ", out.strip()); time.sleep(0.5)
+    ok("Google Play Hizmetleri one gecemez", wait(lambda: overlay() and not helper(), 6)); time.sleep(3); ok("Kilit yine onde", overlay() and not helper())
+    start(CLOCK); ok("Saat yeniden acilir", wait(lambda: not overlay() and top() == CLOCK)); time.sleep(1); sh(PICK); time.sleep(3)
+    ok("Izinli uygulamadan dosya secici acilir", "documentsui" in top() and not overlay())
+    sh("input keyevent HOME"); ok("Ana ekranda kilit doner", wait(overlay))
     start(DIALER); ok("Telefon uygulamasi acilir", wait(lambda: not overlay() and top() == DIALER))
     sh("input keyevent HOME"); wait(overlay); ok("Kilit ekranindaki Telefon dugmesi", tap("Telefon") and wait(lambda: not overlay() and top() == DIALER))
 
