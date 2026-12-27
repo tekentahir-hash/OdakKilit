@@ -31,6 +31,8 @@
     <string name="free1">This app is free</string>
     <string name="free2">Keep up the boycott</string>
     <string name="free3">Pray for Palestine</string>
+    <string name="support">Support Palestine</string>
+    <string name="support_note">Opens the donation page of the relief foundation İHH. Donations go directly to İHH; the app receives no money.</string>
     <string name="setup_title">Required permissions</string>
     <string name="go_on">Continue</string>
     <string name="setup_intro">ÖzgürKal uses these permissions to cover other apps during lock hours. None of your information leaves your phone.</string>

@@ -252,6 +252,8 @@ fun HomeScreen(a: MainActivity) {
             }
 
             PalestineCard()
+            // Kilit sürerken tarayıcı açılamayabileceği için gösterilmez.
+            if (!locked) SupportLink(a)
         }
     }
 

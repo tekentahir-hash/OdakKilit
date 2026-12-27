@@ -30,6 +30,8 @@
     <string name="free1">Cette app est gratuite</string>
     <string name="free2">Continuez le boycott</string>
     <string name="free3">Priez pour la Palestine</string>
+    <string name="support">Soutenir la Palestine</string>
+    <string name="support_note">Ouvre la page de dons de la fondation humanitaire İHH. Le don va directement à İHH ; l\'application ne reçoit pas d\'argent.</string>
     <string name="setup_title">Autorisations requises</string>
     <string name="go_on">Continuer</string>
     <string name="setup_intro">ÖzgürKal utilise ces autorisations pour masquer les autres applications pendant le verrouillage. Aucune de vos informations ne quitte votre téléphone.</string>

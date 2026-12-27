@@ -30,6 +30,8 @@
     <string name="free1">Uygulama ücretsizdir</string>
     <string name="free2">Boykota devam et</string>
     <string name="free3">Filistin\'e dua et</string>
+    <string name="support">Filistin\'e destek ol</string>
+    <string name="support_note">İHH\'nin bağış sayfası açılır. Bağış doğrudan İHH\'ye yapılır, uygulama para almaz.</string>
     <string name="setup_title">Gerekli izinler</string>
     <string name="go_on">Devam et</string>
     <string name="setup_intro">ÖzgürKal, kilit saatlerinde diğer uygulamaların önüne geçebilmek için bu izinleri kullanır. Hiçbir bilginiz telefonunuzdan çıkmaz.</string>

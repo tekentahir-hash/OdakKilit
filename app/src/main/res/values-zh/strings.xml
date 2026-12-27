@@ -30,6 +30,8 @@
     <string name="free1">本应用免费</string>
     <string name="free2">继续抵制</string>
     <string name="free3">为巴勒斯坦祈祷</string>
+    <string name="support">支持巴勒斯坦</string>
+    <string name="support_note">将打开救援基金会 İHH 的捐款页面。捐款直接交给 İHH，本应用不收取任何款项。</string>
     <string name="setup_title">所需权限</string>
     <string name="go_on">继续</string>
     <string name="setup_intro">ÖzgürKal 使用这些权限在锁定时段内遮挡其他应用。您的任何信息都不会离开手机。</string>

@@ -247,7 +247,11 @@ elif PART == "zaman":
         ok(f"Yon {code}", bool(b) and ((b[0] + b[2]) / 2 < WIDTH / 2) == (code in ("ar", "fa"))); shot(f"dil_{code}_1")
         sh("input swipe 500 1900 500 300 200"); time.sleep(1); x = dump(); b = box(flag, x); print("   serit", b)
         ok(f"Filistin mesaji {code}", bool(b) and b[0] > WIDTH * 0.28 and b[2] <= WIDTH and b[3] > b[1]); shot(f"dil_{code}_2"); sh("input swipe 500 500 500 2100 200"); time.sleep(1)
-    ok("Bagis yok", "TL" not in dump())
+    # Destek düğmesi İHH'nin sayfasını açar
+    ok("Destek dugmesi icin Turkce", tap(last) and tap("Türkçe")); time.sleep(2); last = "Türkçe"
+    sh("input swipe 500 1900 500 300 200"); time.sleep(1); ok("Destek dugmesi", tap("Filistin'e destek ol")); time.sleep(3); shot("16_destek")
+    ok("IHH sayfasi acilir", any("START u0" in l and "ihh.org.tr" in l for l in sh("logcat -d -b system,main -s ActivityTaskManager").splitlines()) and top() != PKG)
+    start(PKG); time.sleep(2); sh("input swipe 500 500 500 2100 200"); time.sleep(1)
     for code in ("ar", "hi"):
         tap(last); tap(NAMES[code][0]); time.sleep(2); last = NAMES[code][0]
         quick(1800000); ok(f"Kilit ekrani {code}", wait(overlay)); time.sleep(1); shot(f"kilit_{code}"); seed(""); start(PKG); time.sleep(3)
