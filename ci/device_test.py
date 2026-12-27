@@ -172,7 +172,7 @@ elif PART == "zaman":
     sh(f"pm grant {CLOCK} android.permission.POST_NOTIFICATIONS")
     def firing():
         return (any("USAGE_ALARM" in l and "state:started" in l for l in sh("dumpsys audio").splitlines())
-                or any("deskclock" in l and "category=alarm" in l for l in sh("dumpsys notification --noredact").splitlines()))
+                or any("deskclock" in l and re.search(r"channel=\w*firing", l, re.I) for l in sh("dumpsys notification --noredact").splitlines()))
     def ui():
         sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); return sh("cat /sdcard/u.xml")
     seed(""); start(CLOCK); time.sleep(4)
@@ -181,7 +181,8 @@ elif PART == "zaman":
         X = "android.intent.extra.alarm"; sh(f"am start -a android.intent.action.SET_ALARM -p {CLOCK} --ei {X}.HOUR {t // 60 % 24} --ei {X}.MINUTES {t % 60} --ez {X}.SKIP_UI true"); time.sleep(2)
     quick(1800000); ok("Alarm oncesi kilit", wait(overlay))
     ok("Kilit ekraninda saat var", tap("Clock")); ok("Saat acilir", wait(lambda: top() == CLOCK and not overlay())); sh("input keyevent HOME"); ok("Kilit doner", wait(overlay))
-    ok("Alarm calar", wait(firing, 200)); time.sleep(2); shot("14_alarm")
+    rang = wait(firing, 200); print("   saat", sh("date +%T").strip(), "kanallar", re.findall(r"deskclock[^\n]*?(channel=\w+)", sh("dumpsys notification --noredact"))[:6])
+    ok("Alarm calar", rang); time.sleep(2); shot("14_alarm")
     sh("cmd statusbar expand-notifications"); time.sleep(2); x = ui(); shot("14b_bildirim")
     print("   bildirimler:", re.findall(r'(?:text|content-desc)="([^"]+)"', x)[:30])
     b = re.search(r'(?:text|content-desc)="(?:Dismiss|Stop|Turn off)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x, re.I)
