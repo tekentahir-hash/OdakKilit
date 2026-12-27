@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,6 +29,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,6 +43,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import kotlin.math.roundToInt
 
 @Composable
 private fun Page(title: String, onBack: (() -> Unit)?, actions: @Composable RowScope.() -> Unit = {}, bottom: @Composable () -> Unit = {}, body: @Composable (PaddingValues) -> Unit) {
@@ -156,11 +160,15 @@ private fun PalestineCard() = CompositionLocalProvider(LocalLayoutDirection prov
     }
 }
 
+/** Kaydırmalı süre seçimi: 4 saate kadar 15 dk, 8 saate kadar 30 dk, 23 saate kadar 1 saat aralıkla. */
+private val QUICK_MINUTES = (15..240 step 15) + (270..480 step 30) + (540..LockMath.MAX_MINUTES step 60)
+
 @Composable
 fun HomeScreen(a: MainActivity) {
     val st = a.state
     val locked = st.status.locked
     var picking by remember { mutableStateOf(false) }
+    var quickStep by rememberSaveable { mutableIntStateOf(QUICK_MINUTES.indexOf(60)) }
     var confirmUntil by remember { mutableStateOf<Long?>(null) }
     var pendingToggle by remember { mutableStateOf<List<Schedule>?>(null) }
 
@@ -194,14 +202,18 @@ fun HomeScreen(a: MainActivity) {
 
             if (!locked) Section(stringResource(R.string.lock_now)) {
                 Hint(stringResource(R.string.lock_now_hint), Modifier.padding(top = 4.dp, bottom = 8.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(30, 60, 120, 240).forEach { m ->
-                        FilledTonalButton({
-                            if (a.granted.canLock) confirmUntil = System.currentTimeMillis() + m * 60_000L else a.screen = Screen.Setup
-                        }) { Text(Format.duration(a, m)) }
-                    }
-                }
-                Button({ if (a.granted.canLock) picking = true else a.screen = Screen.Setup }, Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                val minutes = QUICK_MINUTES[quickStep]
+                Text(Format.duration(a, minutes), Modifier.align(Alignment.CenterHorizontally), fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
+                Hint(stringResource(R.string.overlay_ends, Format.moment(a, a.now + minutes * 60_000L)), Modifier.align(Alignment.CenterHorizontally))
+                Slider(
+                    quickStep.toFloat(), { quickStep = it.roundToInt() },
+                    Modifier.fillMaxWidth().semantics { stateDescription = Format.duration(a, minutes) },
+                    valueRange = 0f..QUICK_MINUTES.lastIndex.toFloat(),
+                )
+                Button({
+                    if (a.granted.canLock) confirmUntil = System.currentTimeMillis() + minutes * 60_000L else a.screen = Screen.Setup
+                }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.lock)) }
+                OutlinedButton({ if (a.granted.canLock) picking = true else a.screen = Screen.Setup }, Modifier.fillMaxWidth().padding(top = 4.dp)) {
                     Text(stringResource(R.string.pick_end))
                 }
             }

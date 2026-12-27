@@ -17,8 +17,8 @@
     <string name="next_lock">Prochain verrouillage : %1$s</string>
     <string name="no_lock">Aucun verrouillage prévu</string>
     <string name="lock_now">Verrouiller maintenant</string>
-    <string name="lock_now_hint">De maintenant jusqu\'à l\'heure choisie. 23 heures au maximum.</string>
-    <string name="pick_end">Choisir l\'heure de fin</string>
+    <string name="lock_now_hint">Faites glisser pour régler la durée ou choisissez l\'heure de déverrouillage. 23 heures au maximum.</string>
+    <string name="pick_end">Choisir l\'heure de déverrouillage</string>
     <string name="allowed_apps">Applications autorisées</string>
     <string name="open_none">Seuls les appels restent disponibles pendant le verrouillage.</string>
     <string name="choose_apps">Choisir les applications</string>

@@ -17,8 +17,8 @@
     <string name="next_lock">قفل بعدی: %1$s</string>
     <string name="no_lock">قفلی برنامه‌ریزی نشده است</string>
     <string name="lock_now">همین حالا قفل کن</string>
-    <string name="lock_now_hint">از حالا تا ساعتی که انتخاب می‌کنید. حداکثر ۲۳ ساعت.</string>
-    <string name="pick_end">انتخاب ساعت پایان</string>
+    <string name="lock_now_hint">مدت را با کشیدن نوار تنظیم کنید یا ساعت باز شدن قفل را انتخاب کنید. حداکثر ۲۳ ساعت.</string>
+    <string name="pick_end">انتخاب ساعت باز شدن قفل</string>
     <string name="allowed_apps">برنامه‌های مجاز</string>
     <string name="open_none">هنگام قفل فقط تماس‌های تلفنی در دسترس می‌مانند.</string>
     <string name="choose_apps">انتخاب برنامه‌ها</string>

@@ -83,7 +83,16 @@ if PART == "kilit":
     ok("Plan ekrani", tap("Plan ekle")); shot("4_plan"); tap("Ayın günleri"); shot("5_plan_ay"); sh("input keyevent BACK"); time.sleep(1)
 
     # 3) Hızlı kilit
-    ok("30 dakika", tap("30 dakika")); shot("6_onay"); ok("Kilitle", tap("Kilitle")); time.sleep(2); shot("7_kilitli_uygulama_ici")
+    
+    def slide(part):
+        sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
+        m = re.search(r'class="android.widget.SeekBar"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+        if not m: return ""
+        l, t, r, b = map(int, m.groups()); y = (t + b) // 2
+        sh(f"input swipe {(l + r) // 2} {y} {int(l + (r - l) * part)} {y} 600"); time.sleep(1)
+        sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); return sh("cat /sdcard/u.xml")
+    ok("Kaydirma en kisa", 'text="15 dakika"' in slide(0.0)); ok("Kaydirma en uzun", 'text="23 saat"' in slide(1.0)); shot("5b_sure")
+    ok("Acilis saati secenegi", 'text="Açılış saati seç"' in slide(0.5)); ok("Kilitle dugmesi", tap("Kilitle")); time.sleep(1); shot("6_onay"); ok("Kilitle", tap("Kilitle")); time.sleep(2); shot("7_kilitli_uygulama_ici")
     ok("Servis calisiyor", "LockService" in sh(f"dumpsys activity services {PKG}"))
     sh("input keyevent HOME"); ok("Ana ekranda kilit", wait(overlay)); time.sleep(1); shot("8_kilit_ekrani")
     sh("input keyevent BACK"); time.sleep(1); ok("Geri tusu kapatmaz", overlay())
@@ -116,7 +125,7 @@ if PART == "kilit":
     start(PKG); time.sleep(2); before = sh(f"cat /data/data/{PKG}/shared_prefs/store.xml")
     tap("Uygulamaları seç"); time.sleep(1); sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
     ok("Kilitte uygulama listesi acilmaz", "Uygulama ara" not in x and "Kilit etkin" in x)
-    ok("Kilitte hizli kilit yok", "Bitiş saati seç" not in x); ok("Ayarlar degismedi", before == sh(f"cat /data/data/{PKG}/shared_prefs/store.xml"))
+    ok("Kilitte hizli kilit yok", "Açılış saati seç" not in x); ok("Ayarlar degismedi", before == sh(f"cat /data/data/{PKG}/shared_prefs/store.xml"))
 
 elif PART == "dayaniklilik":
     start(PKG); time.sleep(3); grant(); quick(1800000); ok("Kilit baslar", wait(overlay))

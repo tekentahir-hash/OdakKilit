@@ -17,8 +17,8 @@
     <string name="next_lock">القفل التالي: %1$s</string>
     <string name="no_lock">لا يوجد قفل مجدول</string>
     <string name="lock_now">اقفل الآن</string>
-    <string name="lock_now_hint">من الآن حتى الوقت الذي تختاره. ٢٣ ساعة كحد أقصى.</string>
-    <string name="pick_end">اختر وقت الانتهاء</string>
+    <string name="lock_now_hint">اسحب لتحديد المدة أو اختر وقت فتح القفل. ٢٣ ساعة كحد أقصى.</string>
+    <string name="pick_end">اختر وقت فتح القفل</string>
     <string name="allowed_apps">التطبيقات المسموح بها</string>
     <string name="open_none">تبقى المكالمات الهاتفية فقط متاحة أثناء القفل.</string>
     <string name="choose_apps">اختر التطبيقات</string>

@@ -18,8 +18,8 @@
     <string name="next_lock">Next lock: %1$s</string>
     <string name="no_lock">No lock scheduled</string>
     <string name="lock_now">Lock now</string>
-    <string name="lock_now_hint">From now until the time you choose. 23 hours at most.</string>
-    <string name="pick_end">Choose end time</string>
+    <string name="lock_now_hint">Slide to set the duration, or choose an unlock time. 23 hours at most.</string>
+    <string name="pick_end">Choose unlock time</string>
     <string name="allowed_apps">Allowed apps</string>
     <string name="open_none">Only phone calls stay available during the lock.</string>
     <string name="choose_apps">Choose apps</string>

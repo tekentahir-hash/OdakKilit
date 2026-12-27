@@ -17,8 +17,8 @@
     <string name="next_lock">下次锁定：%1$s</string>
     <string name="no_lock">没有计划的锁定</string>
     <string name="lock_now">立即锁定</string>
-    <string name="lock_now_hint">从现在到您选择的时间，最长 23 小时。</string>
-    <string name="pick_end">选择结束时间</string>
+    <string name="lock_now_hint">滑动设置时长，或选择解锁时间。最长 23 小时。</string>
+    <string name="pick_end">选择解锁时间</string>
     <string name="allowed_apps">允许的应用</string>
     <string name="open_none">锁定期间只能使用电话。</string>
     <string name="choose_apps">选择应用</string>

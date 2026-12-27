@@ -17,8 +17,8 @@
     <string name="next_lock">Sıradaki kilit: %1$s</string>
     <string name="no_lock">Planlanmış kilit yok</string>
     <string name="lock_now">Şimdi kilitle</string>
-    <string name="lock_now_hint">Şu andan seçtiğiniz saate kadar. En fazla 23 saat.</string>
-    <string name="pick_end">Bitiş saati seç</string>
+    <string name="lock_now_hint">Süreyi kaydırarak ayarlayın veya açılış saatini seçin. En fazla 23 saat.</string>
+    <string name="pick_end">Açılış saati seç</string>
     <string name="allowed_apps">İzinli uygulamalar</string>
     <string name="open_none">Kilitte yalnızca telefon görüşmeleri açık kalır.</string>
     <string name="choose_apps">Uygulamaları seç</string>

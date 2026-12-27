@@ -17,8 +17,8 @@
     <string name="next_lock">अगला लॉक: %1$s</string>
     <string name="no_lock">कोई लॉक तय नहीं है</string>
     <string name="lock_now">अभी लॉक करें</string>
-    <string name="lock_now_hint">अभी से आपके चुने हुए समय तक। अधिकतम 23 घंटे।</string>
-    <string name="pick_end">समाप्ति समय चुनें</string>
+    <string name="lock_now_hint">अवधि तय करने के लिए स्लाइड करें या लॉक खुलने का समय चुनें। अधिकतम 23 घंटे।</string>
+    <string name="pick_end">लॉक खुलने का समय चुनें</string>
     <string name="allowed_apps">अनुमत ऐप</string>
     <string name="open_none">लॉक के दौरान केवल फ़ोन कॉल चालू रहती हैं।</string>
     <string name="choose_apps">ऐप चुनें</string>

@@ -17,8 +17,8 @@
     <string name="next_lock">Próximo bloqueo: %1$s</string>
     <string name="no_lock">No hay bloqueos programados</string>
     <string name="lock_now">Bloquear ahora</string>
-    <string name="lock_now_hint">Desde ahora hasta la hora que elijas. Máximo 23 horas.</string>
-    <string name="pick_end">Elegir hora de fin</string>
+    <string name="lock_now_hint">Desliza para ajustar la duración o elige la hora de desbloqueo. Máximo 23 horas.</string>
+    <string name="pick_end">Elegir hora de desbloqueo</string>
     <string name="allowed_apps">Aplicaciones permitidas</string>
     <string name="open_none">Durante el bloqueo solo quedan disponibles las llamadas.</string>
     <string name="choose_apps">Elegir aplicaciones</string>
