@@ -41,7 +41,7 @@ object Apps {
         "com.android.settings", "com.android.vending", "com.samsung.accessibility",
         "com.android.settings.intelligence", "com.google.android.settings.intelligence",
         "com.google.android.packageinstaller", "com.android.packageinstaller", "com.samsung.android.packageinstaller",
-        "com.miui.packageinstaller", "com.miui.securitycenter", "com.samsung.android.lool",
+        "com.miui.packageinstaller", "com.miui.securitycenter", "com.miui.notification", "com.xiaomi.misettings", "com.miui.powerkeeper", "com.samsung.android.lool",
         "com.sec.android.app.samsungapps", "com.xiaomi.mipicks", "com.huawei.appmarket", "com.huawei.systemmanager",
         "com.coloros.safecenter", "com.oplus.safecenter", "com.heytap.market",
     )
@@ -77,8 +77,16 @@ object Apps {
 
     /** Kilidi kaldırmaya yarayan ekranlar: Ayarlar, uygulama kaldırma, telefon yöneticileri, mağazalar. */
     fun guarded(ctx: Context): Set<String> {
-        val settings = ctx.packageManager.resolveActivity(Intent(Settings.ACTION_SETTINGS), 0)?.activityInfo?.packageName
-        return forbidden + setOfNotNull(settings)
+        // Bazı markalarda bu sayfalar Ayarlar'dan ayrı uygulamalardadır.
+        val pages = listOf(
+            Settings.ACTION_SETTINGS, Settings.ACTION_ACCESSIBILITY_SETTINGS, Settings.ACTION_USAGE_ACCESS_SETTINGS,
+            Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Settings.ACTION_APP_NOTIFICATION_SETTINGS, "android.settings.NOTIFICATION_SETTINGS",
+        )
+        val self = Uri.parse("package:${ctx.packageName}")
+        val owners = pages.flatMap { listOf(Intent(it), Intent(it, self)) }
+            .mapNotNull { ctx.packageManager.resolveActivity(it, 0)?.activityInfo?.packageName }
+        return forbidden + (owners - "android")
     }
 
     private fun blockedForever(ctx: Context): Set<String> {

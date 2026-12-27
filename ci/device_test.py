@@ -167,6 +167,14 @@ elif PART == "dayaniklilik":
     for n in range(4):
         d = seen(MANAGE, 3); print("   izin sayfasi onde kaldi: %.2f sn" % d); ok(f"Izin sayfasi hemen kapanir {n + 1}", d < 1 and overlay())
     ok("Erisilebilirlik ayari kapanir", seen("am start -a android.settings.ACCESSIBILITY_SETTINGS", 3) < 1 and overlay())
+    ok("Bildirim ayarlari kapanir", seen("am start -a android.settings.NOTIFICATION_SETTINGS", 3) < 1 and overlay())
+    ok("Uygulama bildirim ayari kapanir", seen(f"am start -a android.settings.APP_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE {PKG}", 3) < 1 and overlay())
+    # Android'in "diğer uygulamaların üzerinde gösteriliyor" bildirimine gerçekten dokunulur
+    sh("input keyevent HOME; cmd statusbar expand-notifications"); time.sleep(2); sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml"); time.sleep(3)
+    b = re.search(r'text="[^"]*displaying over othe[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+    if b:
+        l, t, r, d = map(int, b.groups()); s = seen(f"input tap {(l + r) // 2} {(t + d) // 2}", 4); print("   bildirimden acilan ayar onde kaldi: %.2f sn" % s); sh("cmd statusbar collapse"); ok("Bildirimden acilan ayar kapanir", s < 1 and overlay())
+    else: print("   ustte gosterme bildirimi gorunmedi"); sh("cmd statusbar collapse")
     ok("Uygulama bilgisi kapanir", seen(f"am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{PKG}", 3) < 1 and overlay())
     sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW ignore"); time.sleep(2); shot("5c_izinsiz"); ok("Izin iptal olsa da kilit ekrani kalir", wait(overlay))
     ok("Izin iptalken ayarlar kapanir", seen("am start -a android.settings.SETTINGS", 3) < 1 and overlay())
