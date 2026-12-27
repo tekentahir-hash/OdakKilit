@@ -54,7 +54,7 @@ print("clock", CLOCK, "dialer", DIALER, "other", OTHER)
 GUARD = f"{PKG}/{PKG}.GuardService"
 def guard(on):
     sh(f"settings put secure enabled_accessibility_services {GUARD if on else chr(34) * 2}; settings put secure accessibility_enabled {int(on)}"); time.sleep(3)
-def guard_on(): return "GuardService" in "".join(re.findall(r"Bound services:.*", sh("dumpsys accessibility")))
+def guard_on(): return "ÖzgürKal" in "".join(re.findall(r"Bound services:.*", sh("dumpsys accessibility")))
 def grant(with_guard=True):
     sh(f"appops set {PKG} android:get_usage_stats allow; appops set {PKG} SYSTEM_ALERT_WINDOW allow; dumpsys deviceidle whitelist +{PKG}; pm grant {PKG} android.permission.POST_NOTIFICATIONS")
     if with_guard: guard(True)
@@ -155,10 +155,10 @@ elif PART == "dayaniklilik":
     # 5b) İzin iptali: önce korumasız, sonra "Ayarları koruma" açıkken
     MANAGE = f"am start -a android.settings.action.MANAGE_OVERLAY_PERMISSION -d package:{PKG}"
     def seen(cmd, sec=5):
-        """Ayarlar ekranının önde kaldığı en uzun kesintisiz süre (sn)."""
+        """Ayarlar penceresinin dokunulabilir (odakta) kaldığı en uzun kesintisiz süre (sn)."""
         sh(cmd); t0 = time.time(); start_at = None; longest = 0
         while time.time() - t0 < sec:
-            if "settings" in top(): start_at = start_at or time.time(); longest = max(longest, time.time() - start_at)
+            if "settings" in "".join(re.findall(r"mCurrentFocus=.*", sh("dumpsys window"))): start_at = start_at or time.time(); longest = max(longest, time.time() - start_at)
             else: start_at = None
         return longest
     ok("Korumasiz da ayarlar kapanir", seen(MANAGE) < 2 and overlay())
@@ -170,11 +170,11 @@ elif PART == "dayaniklilik":
     ok("Bildirim ayarlari kapanir", seen("am start -a android.settings.NOTIFICATION_SETTINGS", 3) < 1 and overlay())
     ok("Uygulama bildirim ayari kapanir", seen(f"am start -a android.settings.APP_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE {PKG}", 3) < 1 and overlay())
     # Android'in "diğer uygulamaların üzerinde gösteriliyor" bildirimine gerçekten dokunulur
-    sh("input keyevent HOME; cmd statusbar expand-notifications"); time.sleep(2); sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml"); time.sleep(3)
+    sh("input keyevent HOME"); wait(overlay); time.sleep(3); sh("cmd statusbar expand-notifications"); time.sleep(3); sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml"); time.sleep(3)
     b = re.search(r'text="[^"]*displaying over othe[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
     if b:
         l, t, r, d = map(int, b.groups()); s = seen(f"input tap {(l + r) // 2} {(t + d) // 2}", 4); print("   bildirimden acilan ayar onde kaldi: %.2f sn" % s); sh("cmd statusbar collapse"); ok("Bildirimden acilan ayar kapanir", s < 1 and overlay())
-    else: print("   ustte gosterme bildirimi gorunmedi"); sh("cmd statusbar collapse")
+    else: print("   ustte gosterme bildirimi gorunmedi:", re.findall(r'text="([^"]+)"', x)[:40]); sh("cmd statusbar collapse")
     ok("Uygulama bilgisi kapanir", seen(f"am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{PKG}", 3) < 1 and overlay())
     sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW ignore"); time.sleep(2); shot("5c_izinsiz"); ok("Izin iptal olsa da kilit ekrani kalir", wait(overlay))
     ok("Izin iptalken ayarlar kapanir", seen("am start -a android.settings.SETTINGS", 3) < 1 and overlay())
