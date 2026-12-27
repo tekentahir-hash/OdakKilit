@@ -80,7 +80,6 @@
     <string name="warn_text">Touchez pour accorder les autorisations manquantes.</string>
     <string name="overlay_title">Moment de concentration</string>
     <string name="overlay_ends">Déverrouillage : %1$s</string>
-    <string name="alarm_off">Arrêter l\'alarme</string>
     <string name="phone">Téléphone</string>
     <plurals name="hours">
         <item quantity="one">%1$s heure</item>

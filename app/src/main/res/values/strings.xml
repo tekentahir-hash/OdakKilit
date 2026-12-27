@@ -81,7 +81,6 @@
     <string name="warn_text">Tap to grant the missing permissions.</string>
     <string name="overlay_title">Focus time</string>
     <string name="overlay_ends">Unlocks %1$s</string>
-    <string name="alarm_off">Turn off alarm</string>
     <string name="phone">Phone</string>
     <plurals name="hours">
         <item quantity="one">%1$s hour</item>

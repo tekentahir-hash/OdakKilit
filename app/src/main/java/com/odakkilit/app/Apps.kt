@@ -69,7 +69,7 @@ object Apps {
         return out - forbidden
     }
 
-    /** Telefonla gelen saat uygulaması; alarm çalarken açılmasına izin verilir. */
+    /** Telefonla gelen saat uygulaması; alarm çalınca kapatılabilsin diye baştan izinli gelir. */
     fun clocks(ctx: Context): Set<String> =
         ctx.packageManager.queryIntentActivities(Intent(AlarmClock.ACTION_SHOW_ALARMS), 0)
             .filter { isSystem(it.activityInfo.applicationInfo) }.map { it.activityInfo.packageName }.toSet() - forbidden

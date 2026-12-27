@@ -80,7 +80,6 @@
     <string name="warn_text">Dokunup eksik izinleri verin.</string>
     <string name="overlay_title">Odak zamanı</string>
     <string name="overlay_ends">Kilit %1$s saatinde açılacak</string>
-    <string name="alarm_off">Alarmı kapat</string>
     <string name="phone">Telefon</string>
     <plurals name="hours">
         <item quantity="one">%1$s saat</item>

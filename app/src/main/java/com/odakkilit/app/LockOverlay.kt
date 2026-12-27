@@ -22,23 +22,19 @@ import android.widget.TextView
 import android.widget.Toast
 
 /** Her şeyin üstünde duran kilit ekranı: kalan süre, telefon düğmesi ve izinli uygulamalar. */
-class LockOverlay(private val service: Context, private val onAlarmOff: () -> Unit) {
+class LockOverlay(private val service: Context) {
     /** Seçili dildeki bağlam; kilit ekranı her açıldığında yenilenir. */
     private var ctx = Lang.wrap(service)
     private val wm = service.getSystemService(WindowManager::class.java)
     private var root: View? = null
     private var countdown: TextView? = null
     private var ends: TextView? = null
-    private var alarmButton: View? = null
     private var shownUntil = 0L
 
     private fun dp(v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
 
-    /** [ringing] iken "Alarmı kapat" düğmesi de görünür. */
-    fun show(until: Long, ringing: Boolean) {
+    fun show(until: Long) {
         if (root == null) attach()
-        val shown = if (ringing) View.VISIBLE else View.GONE
-        alarmButton?.let { if (it.visibility != shown) it.visibility = shown }
         val left = Format.remaining(ctx, until - System.currentTimeMillis())
         countdown?.let { if (it.text.toString() != left) it.text = left }
         if (shownUntil != until) {
@@ -75,14 +71,6 @@ class LockOverlay(private val service: Context, private val onAlarmOff: () -> Un
         add(text(18f, Color.WHITE, true).apply { text = ctx.getString(R.string.overlay_title) }, 12)
         add(text(52f, Color.WHITE, true).apply { fontFeatureSettings = "tnum" }.also { countdown = it }, 8)
         add(text(15f, muted).also { ends = it }, 4)
-        add(text(17f, Color.WHITE, true).apply {
-            text = ctx.getString(R.string.alarm_off)
-            setPadding(dp(40), dp(15), dp(40), dp(15))
-            background = GradientDrawable().apply { cornerRadius = dp(28).toFloat(); setColor(Color.rgb(190, 50, 50)) }
-            isClickable = true
-            visibility = View.GONE
-            setOnClickListener { onAlarmOff() }
-        }.also { alarmButton = it }, 24)
         add(text(17f, Color.rgb(8, 38, 32), true).apply {
             text = ctx.getString(R.string.phone)
             setPadding(dp(40), dp(15), dp(40), dp(15))

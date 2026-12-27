@@ -28,6 +28,12 @@ class Store private constructor(private val prefs: SharedPreferences) {
     fun status(now: Long = System.currentTimeMillis()) =
         LockMath.status(schedules, quick, now, ZoneId.systemDefault())
 
+    /** Saat uygulaması bir kez izinlilere eklenir; kullanıcı isterse listeden çıkarabilir. */
+    private fun allowClockOnce(ctx: Context) {
+        if (prefs.getBoolean("clockAdded", false)) return
+        prefs.edit().putStringSet("allowed", allowed + Apps.clocks(ctx)).putBoolean("clockAdded", true).commit()
+    }
+
     @Synchronized
     fun setAllowed(packages: Set<String>): Result {
         if (status().locked) return Result.LOCKED
@@ -71,7 +77,10 @@ class Store private constructor(private val prefs: SharedPreferences) {
     companion object {
         @Volatile private var instance: Store? = null
         fun get(ctx: Context): Store = instance ?: synchronized(this) {
-            instance ?: Store(ctx.applicationContext.getSharedPreferences("store", Context.MODE_PRIVATE)).also { instance = it }
+            instance ?: Store(ctx.applicationContext.getSharedPreferences("store", Context.MODE_PRIVATE)).also {
+                it.allowClockOnce(ctx)
+                instance = it
+            }
         }
         private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
     }

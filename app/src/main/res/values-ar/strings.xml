@@ -80,7 +80,6 @@
     <string name="warn_text">اضغط لمنح الأذونات الناقصة.</string>
     <string name="overlay_title">وقت التركيز</string>
     <string name="overlay_ends">يُفتح القفل %1$s</string>
-    <string name="alarm_off">إيقاف المنبّه</string>
     <string name="phone">الهاتف</string>
     <plurals name="hours">
         <item quantity="zero">%1$s ساعة</item>

@@ -80,7 +80,6 @@
     <string name="warn_text">बाकी अनुमतियाँ देने के लिए टैप करें।</string>
     <string name="overlay_title">ध्यान का समय</string>
     <string name="overlay_ends">लॉक %1$s खुलेगा</string>
-    <string name="alarm_off">अलार्म बंद करें</string>
     <string name="phone">फ़ोन</string>
     <plurals name="hours">
         <item quantity="one">%1$s घंटा</item>
