@@ -179,13 +179,13 @@ elif PART == "zaman":
     sh("input keyevent SLEEP"); ok("Ekran kapaliyken alarm calar", wait(sounding, 260)); time.sleep(3); shot("15_alarm_ekran_kapali")
     print("   alarm ekrani:", top(), overlay()); sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); print("   ", [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', sh("cat /sdcard/u.xml"))][:20])
     ok("Alarm ekrani onde kalir", top() == CLOCK and not overlay())
-    sh(f"am start -a android.intent.action.DISMISS_ALARM -p {CLOCK}"); ok("Ikinci alarm susar", wait(lambda: not sounding(), 10)); sh("input keyevent WAKEUP; wm dismiss-keyguard"); ok("Sonra kilit geri gelir", wait(overlay, 15))
+    sh(f"am start -a android.intent.action.DISMISS_ALARM -p {CLOCK} --es android.intent.extra.alarm.SEARCH_MODE android.next"); ok("Ikinci alarm susar", wait(lambda: not sounding(), 10)); sh("input keyevent WAKEUP; wm dismiss-keyguard"); ok("Sonra kilit geri gelir", wait(overlay, 15))
 
     # 8) Bütün dillerde ana ekran, izin ekranı ve kilit ekranı
     seed("")
-    NAMES = {"tr": ("Türkçe", "Telefon açık", "ve destek ol"), "ar": ("العربية", "الهاتف مفتوح", "وادعمها"), "fa": ("فارسی", "گوشی باز است", "و از آن حمایت کن"),
-             "zh": ("中文", "手机未锁定", "并支持巴勒斯坦"), "hi": ("हिन्दी", "फ़ोन खुला है", "और उसका साथ दें"), "es": ("Español", "Teléfono libre", "y apóyala"),
-             "fr": ("Français", "Téléphone libre", "et soutenez-la"), "en": ("English", "Phone is unlocked", "and support it")}
+    NAMES = {"tr": ("Türkçe", "Telefon açık", "Filistin'e dua et"), "ar": ("العربية", "الهاتف مفتوح", "ادعُ لفلسطين"), "fa": ("فارسی", "گوشی باز است", "برای فلسطین دعا کن"),
+             "zh": ("中文", "手机未锁定", "为巴勒斯坦祈祷"), "hi": ("हिन्दी", "फ़ोन खुला है", "फ़िलिस्तीन के लिए दुआ करें"), "es": ("Español", "Teléfono libre", "Reza por Palestina"),
+             "fr": ("Français", "Téléphone libre", "Priez pour la Palestine"), "en": ("English", "Phone is unlocked", "Pray for Palestine")}
     def dump(): sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); return sh("cat /sdcard/u.xml")
     def box(text, x):
         m = re.search(r'text="' + re.escape(text) + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x); return tuple(map(int, m.groups())) if m else None

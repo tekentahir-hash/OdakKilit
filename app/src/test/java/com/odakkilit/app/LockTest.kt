@@ -96,11 +96,12 @@ class LockTest {
         val g = AlarmGate(); val m = 60_000L
         assertFalse(g.update(0, 10 * m, false))
         assertTrue(g.update(10 * m, null, false)) // saati geldi, ses henüz başlamadı
-        assertTrue(g.update(10 * m + 500, null, true))
+        assertTrue(g.update(10 * m + 500, null, true)); assertTrue(g.scheduled)
         assertTrue(g.update(10 * m + 2_000, null, false)) // kısa ara
         assertFalse(g.update(10 * m + 4_000, null, false)) // kapatıldı
         assertFalse(g.update(11 * m, null, false))
         assertTrue(g.update(20 * m, null, true)) // sayaç: saati bilinmez, sesi duyulur
+        assertFalse(g.scheduled)
     }
 
     @Test fun alarmGateSilentAndCancelled() {

@@ -113,12 +113,16 @@ class LockService : Service() {
 
     private fun alarmApps() = clocks + setOfNotNull(alarmOwner)
 
-    /** Önce saat uygulamasından alarmı kapatması istenir; ses sürerse uygulamanın kendisi açılır. */
+    /**
+     * Önce saat uygulamasından çalan alarmı kapatması istenir; ses sürerse uygulamanın kendisi açılır.
+     * "Sıradaki" araması çalan alarm yoksa ileriki bir alarmı kapatır; bu yüzden yalnızca kurulu alarm çalarken istenir.
+     */
     private fun turnOffAlarm() {
         val app = alarmOwner ?: clocks.firstOrNull() ?: return
-        val dismiss = Intent(AlarmClock.ACTION_DISMISS_ALARM).setPackage(app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val dismiss = Intent(AlarmClock.ACTION_DISMISS_ALARM).setPackage(app)
+            .putExtra(AlarmClock.EXTRA_ALARM_SEARCH_MODE, AlarmClock.ALARM_SEARCH_MODE_NEXT).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val open = packageManager.getLaunchIntentForPackage(app)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val asked = runCatching { startActivity(dismiss) }.isSuccess
+        val asked = alarm.scheduled && alarmSounding() && runCatching { startActivity(dismiss) }.isSuccess
         handler.postDelayed({
             if (open != null && (!asked || alarmSounding())) runCatching { startActivity(open) }
         }, if (asked) 2000 else 0)

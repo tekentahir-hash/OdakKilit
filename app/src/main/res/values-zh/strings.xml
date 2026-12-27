@@ -28,8 +28,8 @@
     <string name="add_plan">添加计划</string>
     <string name="until_when">锁定到几点？</string>
     <string name="free1">本应用免费</string>
-    <string name="free2">为巴勒斯坦祈祷</string>
-    <string name="free3">并支持巴勒斯坦</string>
+    <string name="free2">继续抵制</string>
+    <string name="free3">为巴勒斯坦祈祷</string>
     <string name="setup_title">所需权限</string>
     <string name="go_on">继续</string>
     <string name="setup_intro">ÖzgürKal 使用这些权限在锁定时段内遮挡其他应用。您的任何信息都不会离开手机。</string>
