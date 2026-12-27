@@ -89,8 +89,9 @@ if PART == "kilit":
         m = re.search(r'class="android.widget.SeekBar"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
         if not m: return ""
         l, t, r, b = map(int, m.groups()); y = (t + b) // 2
-        sh(f"input swipe {(l + r) // 2} {y} {int(l + (r - l) * part)} {y} 600"); time.sleep(1)
-        sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); return sh("cat /sdcard/u.xml")
+        sh(f"input swipe {(l + r) // 2} {y} {int(l + (r - l) * part) + {0.0: -35, 1.0: 35}.get(part, 0)} {y} 600"); time.sleep(1)
+        sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
+        print("   sure:", re.findall(r'text="([^"]*(?:saat|dakika))"', x)); return x
     ok("Kaydirma en kisa", 'text="15 dakika"' in slide(0.0)); ok("Kaydirma en uzun", 'text="23 saat"' in slide(1.0)); shot("5b_sure")
     ok("Acilis saati secenegi", 'text="Açılış saati seç"' in slide(0.5)); ok("Kilitle dugmesi", tap("Kilitle")); time.sleep(1); shot("6_onay"); ok("Kilitle", tap("Kilitle")); time.sleep(2); shot("7_kilitli_uygulama_ici")
     ok("Servis calisiyor", "LockService" in sh(f"dumpsys activity services {PKG}"))
