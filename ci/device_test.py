@@ -51,8 +51,13 @@ DIALER = installed("com.google.android.dialer", "com.android.dialer")
 OTHER = installed("com.google.android.calendar", "com.android.calendar", "com.android.chrome", "com.android.contacts")
 print("clock", CLOCK, "dialer", DIALER, "other", OTHER)
 
-def grant():
+GUARD = f"{PKG}/{PKG}.GuardService"
+def guard(on):
+    sh(f"settings put secure enabled_accessibility_services {GUARD if on else chr(34) * 2}; settings put secure accessibility_enabled {int(on)}"); time.sleep(3)
+def guard_on(): return "GuardService" in "".join(re.findall(r"Bound services:.*", sh("dumpsys accessibility")))
+def grant(with_guard=True):
     sh(f"appops set {PKG} android:get_usage_stats allow; appops set {PKG} SYSTEM_ALERT_WINDOW allow; dumpsys deviceidle whitelist +{PKG}; pm grant {PKG} android.permission.POST_NOTIFICATIONS")
+    if with_guard: guard(True)
 def seed(body):
     sh(f"am force-stop {PKG}")
     open("s.xml", "w").write("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>" + body + "</map>")
@@ -146,7 +151,29 @@ if PART == "kilit":
     ok("Kilitte hizli kilit yok", "Açılış saati seç" not in x); ok("Ayarlar degismedi", before == sh(f"cat /data/data/{PKG}/shared_prefs/store.xml"))
 
 elif PART == "dayaniklilik":
-    start(PKG); time.sleep(3); grant(); quick(1800000); ok("Kilit baslar", wait(overlay))
+    start(PKG); time.sleep(3); grant(False); quick(1800000); ok("Kilit baslar", wait(overlay))
+    # 5b) İzin iptali: önce korumasız, sonra "Ayarları koruma" açıkken
+    MANAGE = f"am start -a android.settings.action.MANAGE_OVERLAY_PERMISSION -d package:{PKG}"
+    def seen(cmd, sec=5):
+        """Ayarlar ekranının önde kaldığı en uzun kesintisiz süre (sn)."""
+        sh(cmd); t0 = time.time(); start_at = None; longest = 0
+        while time.time() - t0 < sec:
+            if "settings" in top(): start_at = start_at or time.time(); longest = max(longest, time.time() - start_at)
+            else: start_at = None
+        return longest
+    ok("Korumasiz da ayarlar kapanir", seen(MANAGE) < 2 and overlay())
+    guard(True); print("   erisilebilirlik:", re.findall(r"(?:Bound|Enabled|Crashed) services:.*", sh("dumpsys accessibility")))
+    ok("Koruma servisi bagli", wait(guard_on))
+    for n in range(4):
+        d = seen(MANAGE, 3); print("   izin sayfasi onde kaldi: %.2f sn" % d); ok(f"Izin sayfasi hemen kapanir {n + 1}", d < 1 and overlay())
+    ok("Erisilebilirlik ayari kapanir", seen("am start -a android.settings.ACCESSIBILITY_SETTINGS", 3) < 1 and overlay())
+    ok("Uygulama bilgisi kapanir", seen(f"am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{PKG}", 3) < 1 and overlay())
+    sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW ignore"); time.sleep(2); shot("5c_izinsiz"); ok("Izin iptal olsa da kilit ekrani kalir", wait(overlay))
+    ok("Izin iptalken ayarlar kapanir", seen("am start -a android.settings.SETTINGS", 3) < 1 and overlay())
+    if OTHER: start(OTHER); ok("Izin iptalken izinsiz uygulama kapanir", wait(lambda: overlay() and top() != OTHER))
+    start(DIALER); ok("Izin iptalken telefon acilir", wait(lambda: not overlay() and top() == DIALER))
+    sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW allow"); sh("input keyevent HOME"); ok("Izin donunce kilit surer", wait(overlay))
+    print("   durdur:", sh(f"am stop-app {PKG}").strip()[:120]); ok("Bildirim panelinden durdurulunca geri gelir", wait(lambda: pid() and overlay(), 100))
     # 6) Süreç öldürülür, telefon yeniden başlatılır
     sh("input keyevent HOME"); old = pid(); sh(f"kill -9 {old}")
     ok("Surec olunce kilit geri gelir", wait(lambda: pid() not in ("", old) and overlay(), 90))

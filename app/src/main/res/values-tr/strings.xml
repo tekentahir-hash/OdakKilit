@@ -39,6 +39,8 @@
     <string name="overlay_d">İzinli olmayan uygulamaların önüne kilit ekranını koymak için.</string>
     <string name="battery_t">Pil kısıtlamasından muaf tutma</string>
     <string name="battery_d">Kilidin tam saatinde başlaması ve sistem tarafından kapatılmaması için.</string>
+    <string name="guard_t">Ayarları koruma (önerilir)</string>
+    <string name="guard_d">Kilit sürerken Ayarlar açılıp kilit kapatılamasın diye erişilebilirlik hizmetini kullanır. Yalnızca hangi uygulamanın açıldığını görür, ekranda yazanları okuyamaz, hiçbir şeyi kaydetmez ve paylaşmaz. Açılan listede ÖzgürKal\'ı bulup açın.</string>
     <string name="notif_t">Bildirimler</string>
     <string name="notif_d">Kilit durumunu göstermek için. Reklam bildirimi gönderilmez.</string>
     <string name="restricted_hint">Listede ÖzgürKal gri görünüyorsa: Ayarlar &gt; Uygulamalar &gt; ÖzgürKal &gt; sağ üstteki üç nokta &gt; \"Kısıtlanmış ayarlara izin ver\". Bu yalnızca Play Store dışından kurulumda gerekir.</string>

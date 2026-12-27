@@ -4,6 +4,7 @@
 
 - **Kullanım erişimi:** Yalnızca kilit etkinken, ekranda hangi uygulamanın açık olduğunu anlamak için kullanılır. Bu bilgi kaydedilmez ve telefondan çıkmaz.
 - **Diğer uygulamaların üzerinde gösterme:** Kilit ekranını göstermek için kullanılır.
+- **Erişilebilirlik hizmeti (isteğe bağlı):** Kilit sürerken Ayarlar açılıp kilit kapatılamasın diye kullanılır. Yalnızca açılan pencerenin hangi uygulamaya ait olduğunu görür. Ekran içeriğini ve yazdıklarınızı okuma yetkisi yoktur, hiçbir bilgi kaydedilmez veya gönderilmez.
 - **Yüklü uygulamalar listesi:** İzinli uygulamaları seçebilmeniz için telefonda gösterilir, hiçbir yere gönderilmez.
 - **Ayarlarınız** (izinli uygulamalar, planlar) yalnızca telefonunuzda durur ve uygulama silinince silinir.
 

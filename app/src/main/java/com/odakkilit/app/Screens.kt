@@ -284,6 +284,7 @@ fun SetupScreen(a: MainActivity) {
             Hint(stringResource(R.string.setup_intro))
             Step(stringResource(R.string.usage_t), stringResource(R.string.usage_d), g.usage, a::askUsage)
             Step(stringResource(R.string.overlay_t), stringResource(R.string.overlay_d), g.overlay, a::askOverlay)
+            Step(stringResource(R.string.guard_t), stringResource(R.string.guard_d), g.guard, a::askGuard)
             Step(stringResource(R.string.battery_t), stringResource(R.string.battery_d), g.battery, a::askBattery)
             Step(stringResource(R.string.notif_t), stringResource(R.string.notif_d), g.notifications, a::askNotifications)
             Hint(stringResource(R.string.restricted_hint))

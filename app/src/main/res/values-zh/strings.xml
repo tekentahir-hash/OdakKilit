@@ -39,6 +39,8 @@
     <string name="overlay_d">用于在未允许的应用前显示锁定屏幕。</string>
     <string name="battery_t">不受电池限制</string>
     <string name="battery_d">确保锁定准时开始，且不被系统关闭。</string>
+    <string name="guard_t">设置保护（推荐）</string>
+    <string name="guard_d">使用无障碍服务，防止在锁定期间打开设置并关闭锁定。它只能看到打开的是哪个应用，无法读取屏幕内容，也不会记录或分享任何信息。请在打开的列表中开启 ÖzgürKal。</string>
     <string name="notif_t">通知</string>
     <string name="notif_d">用于显示锁定状态，不会发送广告通知。</string>
     <string name="restricted_hint">如果 ÖzgürKal 在列表中显示为灰色：设置 &gt; 应用 &gt; ÖzgürKal &gt; 右上角三个点 &gt;“允许受限制的设置”。仅在非 Play 商店安装时需要。</string>

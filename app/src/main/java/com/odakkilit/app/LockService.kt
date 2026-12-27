@@ -1,5 +1,6 @@
 package com.odakkilit.app
 
+import android.accessibilityservice.AccessibilityService
 import android.app.Notification
 import android.app.Service
 import android.app.usage.UsageEvents
@@ -25,6 +26,7 @@ class LockService : Service() {
     private var seenAtLast = 0
     private var allowed: Set<String> = emptySet()
     private var home: String? = null
+    private var guarded: Set<String> = emptySet()
     private var until = 0L
     private var lastKick = 0L
     private var packagesAt = 0L
@@ -72,7 +74,7 @@ class LockService : Service() {
             } catch (e: Exception) {
                 Log.e("OdakKilit", "Denetim hatası", e)
             }
-            handler.postDelayed(this, if (interactive) 250 else 1500)
+            handler.postDelayed(this, if (interactive) 150 else 1500)
         }
     }
 
@@ -84,12 +86,13 @@ class LockService : Service() {
         val front = tracker.current()
         val blocked = tracker.blocked(allowed, packageName)
         if (front.isNotEmpty() && blocked.isEmpty()) return overlay.hide()
-        overlay.show(until)
         // Ayarlar gibi bazı ekranlar üstteki pencereleri gizleyebildiği için uygulama ayrıca arka plana atılır.
-        if (blocked.any { it != home } && SystemClock.elapsedRealtime() - lastKick > 700) {
+        if (blocked.any { it != home } && SystemClock.elapsedRealtime() - lastKick > if (blocked.any { it in guarded }) 300 else 700) {
             lastKick = SystemClock.elapsedRealtime()
-            startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            if (GuardService.instance?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME) != true)
+                startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
+        overlay.show(until)
     }
 
     private fun refreshPackages() {
@@ -98,6 +101,7 @@ class LockService : Service() {
         allowed = Apps.effectiveAllowed(this, chosen)
         helpers = Apps.helpers - chosen
         home = Apps.defaultHome(this)
+        guarded = Apps.guarded(this)
     }
 
     @Suppress("DEPRECATION")

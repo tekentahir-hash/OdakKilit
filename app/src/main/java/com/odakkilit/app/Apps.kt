@@ -38,7 +38,8 @@ object Apps {
 
     /** Kilidi kaldırmaya yarayacağı için izinli listesine hiç eklenemeyenler. */
     private val forbidden = setOf(
-        "com.android.settings", "com.android.vending",
+        "com.android.settings", "com.android.vending", "com.samsung.accessibility",
+        "com.android.settings.intelligence", "com.google.android.settings.intelligence",
         "com.google.android.packageinstaller", "com.android.packageinstaller", "com.samsung.android.packageinstaller",
         "com.miui.packageinstaller", "com.miui.securitycenter", "com.samsung.android.lool",
         "com.sec.android.app.samsungapps", "com.xiaomi.mipicks", "com.huawei.appmarket", "com.huawei.systemmanager",
@@ -74,10 +75,15 @@ object Apps {
         ctx.packageManager.queryIntentActivities(Intent(AlarmClock.ACTION_SHOW_ALARMS), 0)
             .filter { isSystem(it.activityInfo.applicationInfo) }.map { it.activityInfo.packageName }.toSet() - forbidden
 
+    /** Kilidi kaldırmaya yarayan ekranlar: Ayarlar, uygulama kaldırma, telefon yöneticileri, mağazalar. */
+    fun guarded(ctx: Context): Set<String> {
+        val settings = ctx.packageManager.resolveActivity(Intent(Settings.ACTION_SETTINGS), 0)?.activityInfo?.packageName
+        return forbidden + setOfNotNull(settings)
+    }
+
     private fun blockedForever(ctx: Context): Set<String> {
         val pm = ctx.packageManager
-        val out = HashSet(forbidden)
-        pm.resolveActivity(Intent(Settings.ACTION_SETTINGS), 0)?.let { out += it.activityInfo.packageName }
+        val out = HashSet(guarded(ctx))
         pm.queryIntentActivities(home, 0).forEach { out += it.activityInfo.packageName }
         return out
     }

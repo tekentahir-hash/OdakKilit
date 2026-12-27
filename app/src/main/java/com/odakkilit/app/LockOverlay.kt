@@ -7,6 +7,7 @@ import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.provider.Settings
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.KeyEvent
@@ -25,7 +26,9 @@ import android.widget.Toast
 class LockOverlay(private val service: Context) {
     /** Seçili dildeki bağlam; kilit ekranı her açıldığında yenilenir. */
     private var ctx = Lang.wrap(service)
-    private val wm = service.getSystemService(WindowManager::class.java)
+    private var wm = service.getSystemService(WindowManager::class.java)
+    /** Pencere, üstte gösterme izni iptal edildiği için koruma servisi üzerinden mi açıldı. */
+    private var viaGuard = false
     private var root: View? = null
     private var countdown: TextView? = null
     private var ends: TextView? = null
@@ -34,7 +37,10 @@ class LockOverlay(private val service: Context) {
     private fun dp(v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
 
     fun show(until: Long) {
-        if (root == null) attach()
+        // İzin iptal edilirse Android pencereyi gizler; koruma servisi açıksa kilit ekranı onun üzerinden sürer.
+        val guard = if (Settings.canDrawOverlays(service)) null else GuardService.instance
+        if (root != null && viaGuard != (guard != null)) hide()
+        if (root == null) attach(guard)
         val left = Format.remaining(ctx, until - System.currentTimeMillis())
         countdown?.let { if (it.text.toString() != left) it.text = left }
         if (shownUntil != until) {
@@ -56,7 +62,9 @@ class LockOverlay(private val service: Context) {
         if (bold) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
 
-    private fun attach() {
+    private fun attach(guard: GuardService?) {
+        viaGuard = guard != null
+        wm = (guard ?: service).getSystemService(WindowManager::class.java)
         ctx = Lang.wrap(service)
         val muted = Color.rgb(168, 184, 196)
         val accent = Color.rgb(94, 214, 180)
@@ -117,7 +125,8 @@ class LockOverlay(private val service: Context) {
             }
         }
         val lp = LayoutParams(
-            LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, LayoutParams.TYPE_APPLICATION_OVERLAY,
+            LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT,
+            if (viaGuard) LayoutParams.TYPE_ACCESSIBILITY_OVERLAY else LayoutParams.TYPE_APPLICATION_OVERLAY,
             LayoutParams.FLAG_LAYOUT_IN_SCREEN or LayoutParams.FLAG_LAYOUT_NO_LIMITS or LayoutParams.FLAG_HARDWARE_ACCELERATED,
             PixelFormat.OPAQUE,
         ).apply {

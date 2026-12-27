@@ -8,6 +8,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -34,7 +35,13 @@ object Permissions {
     fun battery(ctx: Context) = ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
     fun notifications(ctx: Context) = ctx.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
     /** Kilidin çalışması için olmazsa olmazlar. */
-    fun canLock(ctx: Context) = usage(ctx) && overlay(ctx)
+    fun canLock(ctx: Context) = usage(ctx) && (overlay(ctx) || guard(ctx))
+    /** "Ayarları koruma" (erişilebilirlik hizmeti) açık mı. */
+    fun guard(ctx: Context): Boolean {
+        val own = ComponentName(ctx, GuardService::class.java)
+        return Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
+            .split(':').any { ComponentName.unflattenFromString(it) == own }
+    }
 }
 
 object Format {
