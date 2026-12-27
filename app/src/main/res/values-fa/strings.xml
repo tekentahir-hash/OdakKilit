@@ -80,6 +80,7 @@
     <string name="warn_text">برای دادن مجوزهای لازم ضربه بزنید.</string>
     <string name="overlay_title">زمان تمرکز</string>
     <string name="overlay_ends">قفل %1$s باز می‌شود</string>
+    <string name="alarm_off">خاموش کردن زنگ هشدار</string>
     <string name="phone">تلفن</string>
     <plurals name="hours">
         <item quantity="one">%1$s ساعت</item>

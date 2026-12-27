@@ -80,6 +80,7 @@
     <string name="warn_text">点按以授予缺少的权限。</string>
     <string name="overlay_title">专注时间</string>
     <string name="overlay_ends">%1$s 解锁</string>
+    <string name="alarm_off">关闭闹钟</string>
     <string name="phone">电话</string>
     <plurals name="hours">
         <item quantity="other">%1$s 小时</item>

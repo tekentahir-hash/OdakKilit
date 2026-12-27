@@ -164,6 +164,23 @@ elif PART == "zaman":
     start(PKG); time.sleep(3); shot("12_plan_bekliyor"); sh("am start -a android.settings.SETTINGS"); ok("Plan oncesi telefon acik", not overlay() and "settings" in top())
     ok("Planli kilit kendiliginden baslar", wait(lambda: overlay() and "settings" not in top(), 130)); shot("13_planli_kilit")
 
+    # 7b) İzinli olmayan saat uygulamasının alarmı çalar ve kapatılabilir
+    sh(f"pm grant {CLOCK} android.permission.POST_NOTIFICATIONS")
+    sounding = lambda: any("USAGE_ALARM" in l and "state:started" in l for l in sh("dumpsys audio").splitlines())
+    seed(""); start(CLOCK); time.sleep(4)
+    h, m, s = map(int, sh("date +%H:%M:%S").strip().split(":")); base = h * 60 + m + (3 if s > 40 else 2)
+    for t in (base, base + 3):
+        X = "android.intent.extra.alarm"; print("   ", sh(f"am start -a android.intent.action.SET_ALARM -p {CLOCK} --ei {X}.HOUR {t // 60 % 24} --ei {X}.MINUTES {t % 60} --ez {X}.SKIP_UI true").strip()); time.sleep(2)
+    print("   ", re.findall(r"Next alarm clock[^\n]*|triggerTime[^\n]*", sh("dumpsys alarm"))[:4])
+    quick(1800000); ok("Alarm oncesi kilit", wait(overlay)); start(CLOCK); time.sleep(1); ok("Alarm yokken saat engelli", wait(lambda: overlay() and top() != CLOCK))
+    ok("Alarm calar", wait(sounding, 200)); time.sleep(2); shot("14_alarm")
+    ok("Alarmi kapat dugmesi", tap("Turn off alarm")); ok("Alarm susar", wait(lambda: not sounding(), 10)); ok("Kilit geri gelir", wait(overlay)); time.sleep(5)
+    start(CLOCK); time.sleep(1); ok("Alarm bitince saat yine engelli", wait(lambda: overlay() and top() != CLOCK))
+    sh("input keyevent SLEEP"); ok("Ekran kapaliyken alarm calar", wait(sounding, 260)); time.sleep(3); shot("15_alarm_ekran_kapali")
+    print("   alarm ekrani:", top(), overlay()); sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); print("   ", [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', sh("cat /sdcard/u.xml"))][:20])
+    ok("Alarm ekrani onde kalir", top() == CLOCK and not overlay())
+    sh(f"am start -a android.intent.action.DISMISS_ALARM -p {CLOCK}"); ok("Ikinci alarm susar", wait(lambda: not sounding(), 10)); sh("input keyevent WAKEUP; wm dismiss-keyguard"); ok("Sonra kilit geri gelir", wait(overlay, 15))
+
     # 8) Bütün dillerde ana ekran, izin ekranı ve kilit ekranı
     seed("")
     NAMES = {"tr": ("Türkçe", "Telefon açık", "ve destek ol"), "ar": ("العربية", "الهاتف مفتوح", "وادعمها"), "fa": ("فارسی", "گوشی باز است", "و از آن حمایت کن"),

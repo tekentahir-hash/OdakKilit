@@ -6,6 +6,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.provider.AlarmClock
 import android.provider.ContactsContract
 import android.provider.Settings
 import android.telecom.TelecomManager
@@ -67,6 +68,11 @@ object Apps {
             }.forEach { out += it.serviceInfo.packageName }
         return out - forbidden
     }
+
+    /** Telefonla gelen saat uygulaması; alarm çalarken açılmasına izin verilir. */
+    fun clocks(ctx: Context): Set<String> =
+        ctx.packageManager.queryIntentActivities(Intent(AlarmClock.ACTION_SHOW_ALARMS), 0)
+            .filter { isSystem(it.activityInfo.applicationInfo) }.map { it.activityInfo.packageName }.toSet() - forbidden
 
     private fun blockedForever(ctx: Context): Set<String> {
         val pm = ctx.packageManager

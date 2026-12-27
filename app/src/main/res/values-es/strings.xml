@@ -80,6 +80,7 @@
     <string name="warn_text">Toca para conceder los permisos que faltan.</string>
     <string name="overlay_title">Hora de concentrarse</string>
     <string name="overlay_ends">Se desbloquea %1$s</string>
+    <string name="alarm_off">Apagar la alarma</string>
     <string name="phone">Teléfono</string>
     <plurals name="hours">
         <item quantity="one">%1$s hora</item>

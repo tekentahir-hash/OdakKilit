@@ -91,4 +91,26 @@ class LockTest {
         leave(gms); open("home"); leave("home"); open(gms, "com.google.android.gms.location.quake.ealert.AlertActivity")
         assertEquals(emptySet<String>(), f.blocked(ok, "me"))
     }
+
+    @Test fun alarmGateSounding() {
+        val g = AlarmGate(); val m = 60_000L
+        assertFalse(g.update(0, 10 * m, false))
+        assertTrue(g.update(10 * m, null, false)) // saati geldi, ses henüz başlamadı
+        assertTrue(g.update(10 * m + 500, null, true))
+        assertTrue(g.update(10 * m + 2_000, null, false)) // kısa ara
+        assertFalse(g.update(10 * m + 4_000, null, false)) // kapatıldı
+        assertFalse(g.update(11 * m, null, false))
+        assertTrue(g.update(20 * m, null, true)) // sayaç: saati bilinmez, sesi duyulur
+    }
+
+    @Test fun alarmGateSilentAndCancelled() {
+        val m = 60_000L
+        val silent = AlarmGate()
+        silent.update(0, 10 * m, false)
+        assertTrue(silent.update(12 * m, null, false))
+        assertFalse(silent.update(13 * m, null, false))
+        val cancelled = AlarmGate()
+        cancelled.update(0, 10 * m, false); cancelled.update(5 * m, null, false)
+        assertFalse(cancelled.update(10 * m, null, false))
+    }
 }
