@@ -21,6 +21,7 @@
     <string name="pick_end">Elegir hora de desbloqueo</string>
     <string name="allowed_apps">Aplicaciones permitidas</string>
     <string name="open_none">Durante el bloqueo solo quedan disponibles las llamadas.</string>
+    <string name="other_apps">Otras aplicaciones</string>
     <string name="choose_apps">Elegir aplicaciones</string>
     <string name="schedules">Bloqueos programados</string>
     <string name="schedules_hint">Añade bloqueos que empiecen solos en ciertos días de la semana o del mes.</string>

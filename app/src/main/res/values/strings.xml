@@ -22,6 +22,7 @@
     <string name="pick_end">Choose unlock time</string>
     <string name="allowed_apps">Allowed apps</string>
     <string name="open_none">Only phone calls stay available during the lock.</string>
+    <string name="other_apps">Other apps</string>
     <string name="choose_apps">Choose apps</string>
     <string name="schedules">Scheduled locks</string>
     <string name="schedules_hint">Add locks that start by themselves on certain days of the week or month.</string>

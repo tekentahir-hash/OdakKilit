@@ -21,6 +21,7 @@
     <string name="pick_end">लॉक खुलने का समय चुनें</string>
     <string name="allowed_apps">अनुमत ऐप</string>
     <string name="open_none">लॉक के दौरान केवल फ़ोन कॉल चालू रहती हैं।</string>
+    <string name="other_apps">दूसरे ऐप</string>
     <string name="choose_apps">ऐप चुनें</string>
     <string name="schedules">तय किए गए लॉक</string>
     <string name="schedules_hint">ऐसे लॉक जोड़ें जो हफ़्ते या महीने के चुने हुए दिनों में अपने आप शुरू हों।</string>

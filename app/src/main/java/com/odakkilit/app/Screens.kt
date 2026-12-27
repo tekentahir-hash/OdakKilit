@@ -7,7 +7,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -302,6 +304,16 @@ fun AppListScreen(a: MainActivity) {
     var chosen by remember { mutableStateOf(a.state.allowed) }
     var query by remember { mutableStateOf("") }
     val apps by produceState<List<AppInfo>?>(null) { value = withContext(Dispatchers.Default) { Apps.selectable(a) } }
+    val scroll = rememberLazyListState()
+
+    /** Seçilen uygulama üstteki izinliler grubuna geçer; liste aşağı kaydırılmışsa bulunulan yer korunur. */
+    fun toggle(pkg: String, on: Boolean) {
+        val first = scroll.layoutInfo.visibleItemsInfo.firstOrNull { it.index == scroll.firstVisibleItemIndex }
+        if (scroll.firstVisibleItemIndex == 0) scroll.requestScrollToItem(0)
+        else if (first?.key == pkg) scroll.requestScrollToItem(first.index + if (on) 1 else 0)
+        chosen = if (on) chosen + pkg else chosen - pkg
+    }
+
     Page(stringResource(R.string.allowed_apps), { a.screen = Screen.Home }, bottom = {
         Button({
             // Artık yüklü olmayanlar listeden düşer.
@@ -314,22 +326,34 @@ fun AppListScreen(a: MainActivity) {
             OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(16.dp), label = { Text(stringResource(R.string.search_app)) }, singleLine = true)
             val list = apps
             if (list == null) LinearProgressIndicator(Modifier.fillMaxWidth())
-            else LazyColumn {
-                items(list.filter { it.label.contains(query.trim(), ignoreCase = true) }, key = { it.pkg }) { app ->
-                    val on = app.pkg in chosen
-                    Row(
-                        Modifier.fillMaxWidth().toggleable(on, role = Role.Checkbox) { chosen = if (it) chosen + app.pkg else chosen - app.pkg }
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        val icon = remember(app.pkg) { app.icon.toBitmap(96, 96).asImageBitmap() }
-                        Image(icon, null, Modifier.size(40.dp))
-                        Text(app.label, Modifier.weight(1f).padding(horizontal = 16.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Checkbox(on, null)
-                    }
-                }
+            else LazyColumn(state = scroll) {
+                val (allowed, others) = list.filter { it.label.contains(query.trim(), ignoreCase = true) }.partition { it.pkg in chosen }
+                if (allowed.isNotEmpty()) item(key = "allowed") { GroupTitle(stringResource(R.string.allowed_apps) + " (" + Format.number(a, allowed.size) + ")") }
+                items(allowed, key = { it.pkg }) { AppRow(it, true) { toggle(it.pkg, false) } }
+                if (allowed.isNotEmpty() && others.isNotEmpty()) item(key = "others") { GroupTitle(stringResource(R.string.other_apps)) }
+                items(others, key = { it.pkg }) { AppRow(it, false) { toggle(it.pkg, true) } }
             }
         }
+    }
+}
+
+@Composable
+private fun GroupTitle(text: String) = Text(
+    text, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.primary,
+    style = MaterialTheme.typography.titleSmall,
+)
+
+@Composable
+private fun LazyItemScope.AppRow(app: AppInfo, on: Boolean, onToggle: () -> Unit) {
+    Row(
+        Modifier.animateItem().fillMaxWidth().toggleable(on, role = Role.Checkbox) { onToggle() }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val icon = remember(app.pkg) { app.icon.toBitmap(96, 96).asImageBitmap() }
+        Image(icon, null, Modifier.size(40.dp))
+        Text(app.label, Modifier.weight(1f).padding(horizontal = 16.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Checkbox(on, null)
     }
 }
 

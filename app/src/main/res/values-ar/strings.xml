@@ -21,6 +21,7 @@
     <string name="pick_end">اختر وقت فتح القفل</string>
     <string name="allowed_apps">التطبيقات المسموح بها</string>
     <string name="open_none">تبقى المكالمات الهاتفية فقط متاحة أثناء القفل.</string>
+    <string name="other_apps">تطبيقات أخرى</string>
     <string name="choose_apps">اختر التطبيقات</string>
     <string name="schedules">الأقفال المجدولة</string>
     <string name="schedules_hint">أضف أقفالًا تبدأ تلقائيًا في أيام محددة من الأسبوع أو الشهر.</string>

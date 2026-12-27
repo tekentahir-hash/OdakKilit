@@ -21,6 +21,7 @@
     <string name="pick_end">Choisir l\'heure de déverrouillage</string>
     <string name="allowed_apps">Applications autorisées</string>
     <string name="open_none">Seuls les appels restent disponibles pendant le verrouillage.</string>
+    <string name="other_apps">Autres applications</string>
     <string name="choose_apps">Choisir les applications</string>
     <string name="schedules">Verrouillages programmés</string>
     <string name="schedules_hint">Ajoutez des verrouillages qui démarrent seuls certains jours de la semaine ou du mois.</string>

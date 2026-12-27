@@ -79,7 +79,10 @@ if PART == "kilit":
     # 2) Uygulama seçimi arayüzden
     ok("Uygulama listesi", tap("Uygulamaları seç")); time.sleep(2); shot("3_uygulamalar")
     label = {"com.google.android.deskclock": "Clock", "com.android.deskclock": "Clock"}[CLOCK]
-    ok("Saat secilir", tap(label)); ok("Kaydedilir", tap("Kaydet"))
+    ok("Saat secilir", tap(label))
+    sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); order = re.findall(r'text="([^"]+)"', sh("cat /sdcard/u.xml")); print("   liste:", order[:12]); shot("3b_secili_ustte")
+    ok("Secilen uygulama en ustte", "İzinli uygulamalar (1)" in order and order[order.index("İzinli uygulamalar (1)") + 1:][:2] == [label, "Diğer uygulamalar"])
+    ok("Kaydedilir", tap("Kaydet"))
     ok("Plan ekrani", tap("Plan ekle")); shot("4_plan"); tap("Ayın günleri"); shot("5_plan_ay"); sh("input keyevent BACK"); time.sleep(1)
 
     # 3) Hızlı kilit

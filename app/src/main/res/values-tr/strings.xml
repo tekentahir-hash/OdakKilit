@@ -21,6 +21,7 @@
     <string name="pick_end">Açılış saati seç</string>
     <string name="allowed_apps">İzinli uygulamalar</string>
     <string name="open_none">Kilitte yalnızca telefon görüşmeleri açık kalır.</string>
+    <string name="other_apps">Diğer uygulamalar</string>
     <string name="choose_apps">Uygulamaları seç</string>
     <string name="schedules">Planlı kilitler</string>
     <string name="schedules_hint">Haftanın veya ayın belirli günlerinde kendiliğinden başlayan kilitler ekleyin.</string>

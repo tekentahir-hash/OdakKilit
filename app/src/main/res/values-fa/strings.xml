@@ -21,6 +21,7 @@
     <string name="pick_end">انتخاب ساعت باز شدن قفل</string>
     <string name="allowed_apps">برنامه‌های مجاز</string>
     <string name="open_none">هنگام قفل فقط تماس‌های تلفنی در دسترس می‌مانند.</string>
+    <string name="other_apps">برنامه‌های دیگر</string>
     <string name="choose_apps">انتخاب برنامه‌ها</string>
     <string name="schedules">قفل‌های برنامه‌ریزی‌شده</string>
     <string name="schedules_hint">قفل‌هایی اضافه کنید که در روزهای مشخصی از هفته یا ماه خودکار شروع شوند.</string>

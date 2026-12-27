@@ -21,6 +21,7 @@
     <string name="pick_end">选择解锁时间</string>
     <string name="allowed_apps">允许的应用</string>
     <string name="open_none">锁定期间只能使用电话。</string>
+    <string name="other_apps">其他应用</string>
     <string name="choose_apps">选择应用</string>
     <string name="schedules">计划锁定</string>
     <string name="schedules_hint">添加在每周或每月特定日期自动开始的锁定。</string>
