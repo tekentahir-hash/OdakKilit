@@ -16,7 +16,12 @@ class ForegroundTracker(private val helpers: () -> Set<String> = { emptySet() })
     private var owner: String? = null
 
     fun on(kind: Kind, source: String, cls: String?) {
-        val pkg = if (source == GMS && cls != null && quake.containsMatchIn(cls)) ALERT else source
+        val pkg = when {
+            cls == null -> source
+            source == GMS && quake.containsMatchIn(cls) -> ALERT
+            isCallScreen(cls) -> CALL
+            else -> source
+        }
         val key = "$pkg/$cls"
         when (kind) {
             Kind.RESUMED -> {
@@ -27,7 +32,7 @@ class ForegroundTracker(private val helpers: () -> Set<String> = { emptySet() })
                 resumed[key] = pkg
                 lastKey = key
                 lastPackage = pkg
-                if (pkg !in helpers() && pkg != ALERT) owner = pkg
+                if (pkg !in helpers() && pkg != ALERT && pkg != CALL) owner = pkg
             }
             Kind.PAUSED -> { resumed.remove(key); suspect.remove(key) }
             // Aynı sınıfın eski kopyası kapanıyor olabilir: son öne gelen hemen silinmez, sadece şüpheli sayılır.
@@ -49,6 +54,11 @@ class ForegroundTracker(private val helpers: () -> Set<String> = { emptySet() })
         private const val GMS = "com.google.android.gms"
         /** Google Play Hizmetleri'nin tam ekran deprem uyarısı; can güvenliği için engellenmez. */
         const val ALERT = "deprem-uyarisi"
+        /** WhatsApp gibi uygulamaların arama ekranı; uygulama izinli olmasa da engellenmez. */
+        const val CALL = "arama-ekrani"
+        private val call = Regex("voip|webrtc|incall|incomingcall|callscreen|callactivity", RegexOption.IGNORE_CASE)
+        private val notCall = Regex("setting|preference|history|log|link", RegexOption.IGNORE_CASE)
+        fun isCallScreen(cls: String) = cls.substringAfterLast('.').let { call.containsMatchIn(it) && !notCall.containsMatchIn(it) }
         private val quake = Regex("quake|ealert|\\beew", RegexOption.IGNORE_CASE)
     }
 }

@@ -91,4 +91,19 @@ class LockTest {
         leave(gms); open("home"); leave("home"); open(gms, "com.google.android.gms.location.quake.ealert.AlertActivity")
         assertEquals(emptySet<String>(), f.blocked(ok, "me"))
     }
+
+    @Test fun callScreensAreNeverBlocked() {
+        val wa = "com.whatsapp"; val ok = setOf("clock", ForegroundTracker.CALL)
+        val f = ForegroundTracker()
+        f.on(RESUMED, "home", "H"); f.on(PAUSED, "home", "H")
+        f.on(RESUMED, wa, "com.whatsapp.calling.ui.VoipActivityV2")
+        assertEquals(emptySet<String>(), f.blocked(ok, "me"))
+        // Aramadan uygulamanın sohbetlerine geçilirse yine engellenir.
+        f.on(PAUSED, wa, "com.whatsapp.calling.ui.VoipActivityV2"); f.on(RESUMED, wa, "com.whatsapp.HomeActivity")
+        assertEquals(setOf(wa), f.blocked(ok, "me"))
+        assertTrue(ForegroundTracker.isCallScreen("org.thoughtcrime.securesms.WebRtcCallActivity"))
+        assertFalse(ForegroundTracker.isCallScreen("com.whatsapp.voipcalling.HomeActivity"))
+        assertFalse(ForegroundTracker.isCallScreen("com.x.CallLogActivity"))
+        assertFalse(ForegroundTracker.isCallScreen("com.android.phone.CallSettingsActivity"))
+    }
 }

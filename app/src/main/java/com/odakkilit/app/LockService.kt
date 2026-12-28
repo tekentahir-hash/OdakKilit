@@ -7,6 +7,7 @@ import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
@@ -82,7 +83,7 @@ class LockService : Service() {
         if (SystemClock.elapsedRealtime() - packagesAt > 60_000) refreshPackages()
         readEvents(now)
         // Telefon çalarken hiçbir şey çağrının önüne geçmez.
-        if (getSystemService(AudioManager::class.java).mode == AudioManager.MODE_RINGTONE) return overlay.hide()
+        if (ringing()) return overlay.hide()
         val front = tracker.current()
         val blocked = tracker.blocked(allowed, packageName)
         if (front.none { it in guarded }) GuardService.instance?.clear()
@@ -94,6 +95,13 @@ class LockService : Service() {
                 startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
         overlay.show(until)
+    }
+
+    /** Telefon araması veya WhatsApp gibi bir uygulamadan gelen arama çalıyor mu. */
+    private fun ringing(): Boolean {
+        val audio = getSystemService(AudioManager::class.java)
+        return audio.mode == AudioManager.MODE_RINGTONE ||
+            audio.activePlaybackConfigurations.any { it.audioAttributes.usage == AudioAttributes.USAGE_NOTIFICATION_RINGTONE }
     }
 
     private fun refreshPackages() {

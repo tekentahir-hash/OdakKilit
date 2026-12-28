@@ -143,6 +143,12 @@ if PART == "kilit":
     sh("input keyevent HOME"); ok("Gorusmede ana ekran kilitli", wait(overlay, 10)); print("   ses modu:", re.findall(r"(?i)mode[^\n]*(?:RINGTONE|IN_CALL|NORMAL)[^\n]*", sh("dumpsys audio"))[:4]); shot("10b_gorusme_ana_ekran")
     start(CLOCK); time.sleep(1); sh("am start -a android.settings.SETTINGS"); ok("Gorusmede de ayarlar engelli", wait(lambda: overlay() and "settings" not in top()))
     adb("emu", "gsm", "cancel", "5551234"); time.sleep(2)
+    # Telefon sessizdeyken de arama gelir, cevaplanır ve kilit görüşmenin önüne geçmez
+    sh("cmd notification set_dnd none; cmd audio set-ringer-mode SILENT; input keyevent HOME"); wait(overlay)
+    adb("emu", "gsm", "call", "5559876"); time.sleep(5); print("   sessiz arama:", top(), "kilit", overlay()); shot("10c_sessiz_cagri")
+    ok("Sessizde arama gelir", "mCallState=1" in sh("dumpsys telephony.registry"))
+    sh("input keyevent KEYCODE_CALL"); time.sleep(4); ok("Sessizde arama cevaplanir", "mCallState=2" in sh("dumpsys telephony.registry"))
+    adb("emu", "gsm", "cancel", "5559876"); time.sleep(2); sh("cmd notification set_dnd off; cmd audio set-ringer-mode NORMAL")
 
     # 5) Ayar değişikliği yolu kapalı
     start(PKG); time.sleep(2); before = sh(f"cat /data/data/{PKG}/shared_prefs/store.xml")

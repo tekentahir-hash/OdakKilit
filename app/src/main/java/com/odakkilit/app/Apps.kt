@@ -29,7 +29,7 @@ object Apps {
 
     /** Her koşulda açık kalan sistem ekranları: çağrı, acil durum ve afet uyarıları. */
     private val system = setOf(
-        "com.android.systemui", "com.android.phone", "com.android.server.telecom", ForegroundTracker.ALERT,
+        "com.android.systemui", "com.android.phone", "com.android.server.telecom", ForegroundTracker.ALERT, ForegroundTracker.CALL,
         "com.android.emergency", "com.google.android.apps.safetyhub", "com.sec.android.app.safetyassurance",
         "com.google.android.cellbroadcastreceiver", "com.android.cellbroadcastreceiver",
         "com.google.android.cellbroadcastreceiver.module", "com.android.cellbroadcastreceiver.module",
